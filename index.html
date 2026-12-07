@@ -2,33 +2,44 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة المطاعم والطلبات والإدارة</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>منصة المطاعم والطلبات واللوجستيات</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Cairo', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .leaflet-container { z-index: 10; font-family: 'Cairo', sans-serif; }
   </style>
 </head>
 <body class="min-h-screen pb-32 lg:pb-10">
 
-  <!-- Top Bar -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 w-full">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div id="brandLogo" class="w-10 h-10 rounded-2xl bg-rose-600 text-white font-black text-lg flex items-center justify-center shrink-0">م</div>
         <div class="min-w-0">
-          <h1 id="restName" class="font-black text-sm sm:text-xl text-slate-900 truncate">مطعم البرنس التجريبي</h1>
-          <p id="restMeta" class="text-[11px] sm:text-xs text-slate-500 truncate">سموحة - الإسكندرية • توصيل يبدأ من 20 ج</p>
+          <h1 id="restName" class="font-black text-sm sm:text-xl text-slate-900 truncate">سلسلة مطاعم البرنس</h1>
+          <p id="restMeta" class="text-[11px] sm:text-xs text-slate-500 truncate">جاري تحديد أقرب فرع تلقائياً...</p>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" id="topAdminBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold border border-slate-200">الإدارة</button>
-        <button type="button" id="topCartBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="customerLoginTopBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold truncate max-w-[130px] sm:max-w-none">دخول العميل</button>
+        <button type="button" id="topAdminBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold border border-slate-200">الإدارة</button>
+        <button type="button" id="topCartBtn" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">
           <span>السلة</span>
           <span id="headerCartBadge" class="bg-rose-600 text-white text-xs font-black px-2 py-0.5 rounded-full">0</span>
         </button>
@@ -36,30 +47,56 @@
     </div>
   </header>
 
-  <!-- Hero & Restaurant Switcher & Order Tracker -->
-  <section class="max-w-7xl mx-auto px-4 pt-4 space-y-3">
-    <div class="rounded-3xl bg-gradient-to-l from-slate-900 via-slate-800 to-rose-950 text-white p-5 sm:p-7 shadow-md">
+  <!-- Location Gate Banner & Nearest Branch / Map -->
+  <section class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 space-y-3">
+    <div class="rounded-3xl bg-gradient-to-l from-slate-900 via-slate-800 to-rose-950 text-white p-4 sm:p-7 shadow-md space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 px-3 py-1 rounded-full text-amber-300">عروض اليوم وتوصيل مباشر لباب البيت</span>
-        <span id="activeRestBadge" class="text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-3 py-1 rounded-full"></span>
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 px-3 py-1 rounded-full text-amber-300">توجيه تلقائي لأقرب فرع حسب موقعك</span>
+        <button type="button" id="refreshLocBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">تحديد / تحديث موقعي (GPS)</button>
       </div>
-      <h2 id="heroTitle" class="text-xl sm:text-3xl font-black leading-snug mt-2">منيو مطعم البرنس التجريبي</h2>
-      <p id="heroSubtitle" class="text-xs sm:text-sm text-slate-200 mt-1">اختر المطعم والقسم والأصناف بسهولة، حدد موقعك لحساب التوصيل بدقة، وتابع حالة طلبك لحظة بلحظة.</p>
-      <div id="restaurantSwitcher" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 mt-2 border-t border-white/10"></div>
+
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+        <div>
+          <h2 id="heroTitle" class="text-lg sm:text-3xl font-black leading-snug">اطلب أونلاين من أقرب فرع إليك</h2>
+          <p id="nearestBranchSummary" class="text-xs sm:text-sm text-slate-200 mt-1">يلزم تفعيل الموقع لتحديد الزون وحساب المسافة والفرع الأقرب تلقائياً.</p>
+        </div>
+        <div class="bg-white/10 border border-white/15 rounded-2xl px-3.5 py-2.5 text-xs space-y-0.5 shrink-0">
+          <div class="text-amber-300 font-extrabold">الفرع المختار تلقائياً:</div>
+          <div id="assignedBranchLabel" class="font-black text-sm text-white">لم يُحدد بعد</div>
+          <div id="zoneDistanceLabel" class="text-[11px] text-slate-200">المسافة والزون: —</div>
+        </div>
+      </div>
+
+      <!-- Interactive Live Map -->
+      <div class="bg-slate-950/60 border border-white/15 rounded-2xl p-2 sm:p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+          <span class="font-extrabold text-emerald-300">خريطة الفروع وموقع العميل وتتبع الأوردر</span>
+          <span id="mapStatusText" class="text-slate-300 text-[11px]">يمكنك سحب دبوس موقعك على الخريطة أو الضغط على "تحديد موقعي"</span>
+        </div>
+        <div id="liveMap" class="w-full h-56 sm:h-64 rounded-xl overflow-hidden bg-slate-900"></div>
+      </div>
     </div>
 
-    <div id="orderTrackerCard" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <div id="trackerTitle" class="font-extrabold text-emerald-950 text-sm sm:text-base"></div>
-        <div id="trackerStatus" class="text-xs sm:text-sm font-semibold text-emerald-700 mt-0.5"></div>
+    <!-- Live Order Tracker & Progress -->
+    <div id="orderTrackerCard" class="hidden bg-white border border-emerald-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <div id="trackerTitle" class="font-black text-slate-900 text-sm sm:text-base"></div>
+          <div id="trackerSubtitle" class="text-xs text-slate-600 mt-0.5"></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="trackerStageBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800"></span>
+          <span id="trackerTotal" class="text-sm sm:text-base font-black text-slate-900 bg-slate-100 px-3 py-1.5 rounded-xl"></span>
+        </div>
       </div>
-      <div id="trackerTotal" class="text-base font-black text-emerald-900 bg-white px-3.5 py-2 rounded-xl border border-emerald-200"></div>
+      <div id="trackerStepsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+      <div id="trackerDriverInfo" class="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-2.5"></div>
     </div>
   </section>
 
-  <!-- Main Storefront -->
-  <main class="max-w-7xl mx-auto px-4 pt-5 grid lg:grid-cols-12 gap-6">
-    <div class="lg:col-span-8 space-y-4">
+  <!-- Main Menu & Cart -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 grid lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-8 space-y-4 min-w-0">
       <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5">
           <input id="searchInput" type="search" placeholder="ابحث عن صنف أو وجبة أو عرض..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
@@ -73,7 +110,7 @@
       <div id="menuGrid" class="grid sm:grid-cols-2 gap-4"></div>
     </div>
 
-    <aside class="hidden lg:block lg:col-span-4">
+    <aside class="hidden lg:block lg:col-span-4 min-w-0">
       <div id="desktopCartPanel" class="bg-white border border-slate-200 rounded-3xl p-5 sticky top-24 space-y-4"></div>
     </aside>
   </main>
@@ -85,18 +122,57 @@
         <div class="text-[11px] text-slate-500">الإجمالي المتوقع</div>
         <div id="mobileBarTotal" class="text-base font-black text-slate-900">0 جنيه</div>
       </div>
-      <div class="flex items-center gap-2">
-        <button type="button" id="mobileAdminBtn" class="px-3 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">الإدارة</button>
-        <button type="button" id="mobileCartBtn" class="px-4 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold">
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="mobileAdminBtn" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">الإدارة</button>
+        <button type="button" id="mobileCartBtn" class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">
           السلة (<span id="mobileBarCount">0</span>)
         </button>
       </div>
     </div>
   </div>
 
+  <!-- Customer Registration / Login Modal -->
+  <div id="customerAuthModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-black text-slate-900">تسجيل العميل والموقع</h3>
+          <p class="text-xs text-slate-500">سجل بالاسم ورقم التليفون وفعّل موقعك لتحديد أقرب فرع تلقائياً</p>
+        </div>
+        <button type="button" id="closeCustomerAuthBtn" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">الاسم بالكامل *</label>
+          <input id="regCustName" type="text" placeholder="مثال: معتز رفاعي" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">رقم التليفون *</label>
+          <input id="regCustPhone" type="tel" placeholder="010xxxxxxxx" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">تفاصيل العنوان (الشارع / الدور / علامة مميزة)</label>
+          <input id="regCustAddr" type="text" placeholder="مثال: أبو يوسف بجوار مسجد الصابرين" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="text-xs">
+            <div class="font-extrabold text-amber-950">الموقع الجغرافي (GPS) مطلوب</div>
+            <div id="regLocStatusText" class="text-amber-800 mt-0.5">لم يتم التقاط الموقع بعد</div>
+          </div>
+          <button type="button" id="regCaptureLocBtn" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shrink-0">فتح الموقع الآن</button>
+        </div>
+
+        <div id="custAuthError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></div>
+        <button type="button" id="saveCustomerProfileBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold">حفظ والدخول للطلب</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Cart Modal -->
   <div id="cartModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5 space-y-4 shadow-xl">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-4 sm:p-5 space-y-4 shadow-xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 class="text-lg font-black">سلة الطلبات وإتمام الطلب</h3>
         <button type="button" id="closeCartBtn" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
@@ -111,18 +187,18 @@
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-lg font-black text-slate-900">تسجيل دخول الإدارة</h3>
-          <p class="text-xs text-slate-500">أدخل اسم المستخدم وكلمة المرور للتحكم الكامل</p>
+          <p class="text-xs text-slate-500">الدخول حسب صلاحيات المستخدم المسجل</p>
         </div>
         <button type="button" id="closeLoginBtn" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
       </div>
 
       <div class="space-y-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">اسم المستخدم (Username)</label>
-          <input id="loginUsername" type="text" autocomplete="username" placeholder="مثال: admin" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">اسم المستخدم</label>
+          <input id="loginUsername" type="text" autocomplete="username" placeholder="مثال: admin أو orders أو vendor" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور (Password)</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
           <input id="loginPassword" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
         <div id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></div>
@@ -130,52 +206,51 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-[11px] text-slate-600 space-y-1">
-        <div class="font-extrabold text-slate-800">حسابات تجريبية جاهزة:</div>
-        <div>• مدير عام (أدمن): <span class="font-bold">admin</span> / <span class="font-bold">1234</span></div>
-        <div>• منسق طلبات: <span class="font-bold">orders</span> / <span class="font-bold">1234</span></div>
-        <div>• بائع / شريك مطعم: <span class="font-bold">vendor</span> / <span class="font-bold">1234</span></div>
+        <div class="font-extrabold text-slate-800">حسابات تجريبية بصلاحيات مختلفة:</div>
+        <div>• <span class="font-bold">admin</span> / <span class="font-bold">1234</span> : صلاحيات كاملة (كل التبويبات)</div>
+        <div>• <span class="font-bold">orders</span> / <span class="font-bold">1234</span> : مسؤول طلبات وطيارين فقط</div>
+        <div>• <span class="font-bold">vendor</span> / <span class="font-bold">1234</span> : بائع (أقسام وأصناف فرعه فقط)</div>
       </div>
     </div>
   </div>
 
   <!-- Full Admin Control Panel Modal -->
   <div id="ownerDrawerModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 items-center justify-center p-2 sm:p-4">
-    <div class="bg-white w-full max-w-5xl rounded-3xl max-h-[94vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-2xl">
+    <div class="bg-white w-full max-w-6xl rounded-3xl max-h-[94vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-2xl">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <h3 class="text-lg sm:text-xl font-black text-slate-900">لوحة التحكم والإدارة الشاملة</h3>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-base sm:text-xl font-black text-slate-900">لوحة التحكم والصلاحيات</h3>
             <span id="currentSessionBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700"></span>
           </div>
-          <p class="text-xs text-slate-500">إدارة الأقسام والأصناف، الطلبات، المطاعم، البائعين، المستخدمين، الطيارين، والتقارير</p>
+          <p id="permissionSummaryText" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           <button type="button" id="logoutAdminBtn" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold">تسجيل خروج</button>
           <button type="button" id="closeOwnerBtn" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold">إغلاق</button>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
+      <!-- Role-Filtered Tabs -->
       <div id="adminTabsBar" class="flex flex-wrap gap-2 border-b border-slate-100 pb-3">
-        <button type="button" data-tab="menu" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white">الأقسام والأصناف</button>
-        <button type="button" data-tab="orders" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">الطلبات وإضافة طلب</button>
-        <button type="button" data-tab="restaurants" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">المطاعم</button>
-        <button type="button" data-tab="vendors" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">البائعون والمستخدمون</button>
-        <button type="button" data-tab="drivers" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">الطيارون (الدليفري)</button>
-        <button type="button" data-tab="reports" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">التقارير</button>
-        <button type="button" data-tab="delivery" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">إعدادات التوصيل</button>
+        <button type="button" data-tab="menu" data-perm="menu" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white">الأقسام والأصناف</button>
+        <button type="button" data-tab="orders" data-perm="orders" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">الطلبات وتتبع الحالة</button>
+        <button type="button" data-tab="restaurants" data-perm="restaurants" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">المطاعم واللوكيشن</button>
+        <button type="button" data-tab="vendors" data-perm="vendors" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">البائعون والصلاحيات</button>
+        <button type="button" data-tab="drivers" data-perm="drivers" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">الطيارون</button>
+        <button type="button" data-tab="reports" data-perm="reports" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">التقارير</button>
       </div>
 
-      <!-- Tab 1: Categories & Menu Items (Toggle categories on/off + pick category from list) -->
+      <!-- Tab 1: Categories & Items -->
       <div id="pane-menu" class="admin-pane space-y-5">
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h4 class="text-sm font-black text-slate-900">إدارة الأقسام (تفعيل / إخفاء فوري من المنيو)</h4>
-              <p class="text-xs text-slate-500">أي قسم تخفيه يختفي فوراً من شريط الأقسام ومن أصناف العملاء، ويمكنك إضافة قسم جديد بضغطة واحدة.</p>
+              <h4 class="text-sm font-black text-slate-900">الأقسام الجاهزة (تفعيل / إخفاء فوري للعملاء)</h4>
+              <p class="text-xs text-slate-500">إخفاء القسم يخفيه فوراً من شريط الأقسام ومن أصناف العملاء.</p>
             </div>
             <div class="flex gap-2 w-full sm:w-auto">
-              <input id="quickCategoryName" type="text" placeholder="اسم قسم جديد (مثلاً: بيتزا، حلويات)" class="flex-1 sm:w-56 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm" />
+              <input id="quickCategoryName" type="text" placeholder="اسم قسم جديد (مثلاً: مشويات)" class="flex-1 sm:w-48 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm" />
               <button type="button" id="addCategoryBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shrink-0">+ إضافة قسم</button>
             </div>
           </div>
@@ -183,10 +258,10 @@
         </div>
 
         <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-          <h4 class="text-sm font-black text-slate-900">إضافة صنف أو عرض جديد داخل قسم جاهز</h4>
+          <h4 class="text-sm font-black text-slate-900">إضافة صنف جديد داخل قسم جاهز</h4>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">اختر القسم من القائمة *</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">اختر القسم *</label>
               <select id="newItemCatSelect" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white"></select>
             </div>
             <div>
@@ -198,16 +273,16 @@
               <input id="newItemPrice" type="number" placeholder="250" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">سعر العرض بعد الخصم (اختياري)</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">سعر العرض (اختياري)</label>
               <input id="newItemDiscount" type="number" placeholder="210" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">رابط صورة الصنف (اختياري)</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">رابط الصورة (اختياري)</label>
               <input id="newItemImage" type="url" placeholder="https://..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">وصف مختصر للصنف</label>
-              <input id="newItemDesc" placeholder="وصف مختصر يظهر للعميل" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">وصف مختصر</label>
+              <input id="newItemDesc" placeholder="وصف مختصر للصنف" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -215,20 +290,17 @@
               <input id="newItemVisible" type="checkbox" checked class="w-4 h-4 rounded accent-rose-600" />
               <span>ظاهر للعملاء فور الحفظ</span>
             </label>
-            <button type="button" id="saveMenuItemBtn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold">حفظ الصنف في المنيو</button>
+            <button type="button" id="saveMenuItemBtn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold">حفظ الصنف</button>
           </div>
         </div>
 
-        <div class="space-y-2.5">
-          <h4 class="text-sm font-black text-slate-900">الأصناف الحالية (تحكم في الظهور أو الحذف)</h4>
-          <div id="adminItemsManagerList" class="space-y-2"></div>
-        </div>
+        <div id="adminItemsManagerList" class="space-y-2"></div>
       </div>
 
-      <!-- Tab 2: Orders & Manual Order Creation & Driver Assignment -->
+      <!-- Tab 2: Orders & Manual Orders & Status Progression -->
       <div id="pane-orders" class="admin-pane hidden space-y-5">
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-          <h4 class="text-sm font-black text-slate-900">إضافة طلب يدوي جديد (تليفون / واتساب / كاشير)</h4>
+          <h4 class="text-sm font-black text-slate-900">إضافة طلب يدوي جديد (يوجه تلقائياً للفرع الأقرب حسب العنوان/اللوكيشن)</h4>
           <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <input id="manualCustName" type="text" placeholder="اسم العميل *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             <input id="manualCustPhone" type="tel" placeholder="رقم الموبايل *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
@@ -237,7 +309,7 @@
             <input id="manualQty" type="number" min="1" value="1" placeholder="الكمية" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             <select id="manualDriverSelect" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm"></select>
             <div class="sm:col-span-2 flex justify-end">
-              <button type="button" id="createManualOrderBtn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">إضافة الطلب وتسجيله</button>
+              <button type="button" id="createManualOrderBtn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">تسجيل الطلب</button>
             </div>
           </div>
         </div>
@@ -245,25 +317,30 @@
         <div id="ownerPaneOrders" class="space-y-3"></div>
       </div>
 
-      <!-- Tab 3: Restaurants Management -->
+      <!-- Tab 3: Restaurants + Branch Location (Lat/Lng) + Zone Radius -->
       <div id="pane-restaurants" class="admin-pane hidden space-y-4">
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-          <h4 class="text-sm font-black text-slate-900">إضافة مطعم / فرع جديد</h4>
-          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <input id="newRestName" type="text" placeholder="اسم المطعم *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="newRestArea" type="text" placeholder="المنطقة / العنوان *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="newRestFee" type="number" placeholder="رسوم التوصيل (جنيه)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="newRestPhone" type="tel" placeholder="واتساب / هاتف المطعم" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+          <h4 class="text-sm font-black text-slate-900">إضافة مطعم / فرع جديد مع إحداثيات اللوكيشن والزون</h4>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <input id="newRestName" type="text" placeholder="اسم المطعم / الفرع *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newRestArea" type="text" placeholder="العنوان / المنطقة *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newRestFee" type="number" placeholder="رسوم التوصيل الأساسية (جنيه)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newRestLat" type="number" step="any" placeholder="خط العرض Lat (مثال: 31.2156)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newRestLng" type="number" step="any" placeholder="خط الطول Lng (مثال: 29.9553)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newRestRadius" type="number" placeholder="نطاق الزون بالكم (مثال: 8)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
           </div>
-          <button type="button" id="addRestaurantBtn" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">+ إضافة مطعم</button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="useCurrentGpsForBranchBtn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold">التقاط إحداثيات موقعي الحالي للفرع</button>
+            <button type="button" id="addRestaurantBtn" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">+ إضافة الفرع</button>
+          </div>
         </div>
         <div id="adminRestaurantsList" class="grid sm:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- Tab 4: Vendors & System Users -->
+      <!-- Tab 4: Vendors & Granular User Permissions -->
       <div id="pane-vendors" class="admin-pane hidden space-y-5">
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-          <h4 class="text-sm font-black text-slate-900">إضافة بائع / شريك مطعم</h4>
+          <h4 class="text-sm font-black text-slate-900">إضافة بائع / شريك فرع</h4>
           <div class="grid sm:grid-cols-3 gap-3">
             <input id="newVendorName" type="text" placeholder="اسم البائع *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             <input id="newVendorPhone" type="tel" placeholder="رقم الموبايل *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
@@ -274,26 +351,33 @@
         </div>
 
         <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-          <h4 class="text-sm font-black text-slate-900">إنشاء مستخدم جديد (يوزر وباسورد وصلاحية)</h4>
+          <h4 class="text-sm font-black text-slate-900">إدارة المستخدمين وتخصيص صلاحيات كل مستخدم بدقة</h4>
           <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <input id="newUserFullName" type="text" placeholder="الاسم الكامل *" class="border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="newUserLogin" type="text" placeholder="اسم المستخدم (Login) *" class="border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newUserLogin" type="text" placeholder="اسم المستخدم *" class="border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             <input id="newUserPass" type="text" placeholder="كلمة المرور *" class="border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <select id="newUserRole" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
-              <option value="admin">مدير عام (أدمن)</option>
-              <option value="orders">مسؤول طلبات</option>
-              <option value="vendor">بائع / مطعم</option>
-            </select>
+            <select id="newUserRestScope" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white"></select>
           </div>
-          <button type="button" id="addSystemUserBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">+ إنشاء حساب مستخدم</button>
-          <div id="adminUsersList" class="grid sm:grid-cols-2 gap-2.5 pt-2"></div>
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold text-slate-700">اختر الصلاحيات المسموحة لهذا الحساب:</div>
+            <div id="newUserPermsBox" class="flex flex-wrap gap-3 text-xs font-bold text-slate-700">
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" value="menu" checked class="perm-checkbox rounded" /> الأقسام والأصناف</label>
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" value="orders" class="perm-checkbox rounded" /> الطلبات والحالة</label>
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" value="restaurants" class="perm-checkbox rounded" /> المطاعم واللوكيشن</label>
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" value="vendors" class="perm-checkbox rounded" /> البائعون والصلاحيات</label>
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" value="drivers" class="perm-checkbox rounded" /> الطيارون</label>
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" value="reports" class="perm-checkbox rounded" /> التقارير</label>
+            </div>
+          </div>
+          <button type="button" id="addSystemUserBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">+ إنشاء مستخدم بصلاحياته</button>
+          <div id="adminUsersList" class="space-y-2.5 pt-2"></div>
         </div>
       </div>
 
-      <!-- Tab 5: Drivers (الطيارين) -->
+      <!-- Tab 5: Drivers -->
       <div id="pane-drivers" class="admin-pane hidden space-y-4">
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-          <h4 class="text-sm font-black text-slate-900">إضافة طيار / مندوب توصيل جديد</h4>
+          <h4 class="text-sm font-black text-slate-900">إضافة طيار جديد</h4>
           <div class="grid sm:grid-cols-3 gap-3">
             <input id="newDriverName" type="text" placeholder="اسم الطيار *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             <input id="newDriverPhone" type="tel" placeholder="رقم موبايل الطيار *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
@@ -307,38 +391,12 @@
       <!-- Tab 6: Reports -->
       <div id="pane-reports" class="admin-pane hidden space-y-4">
         <div id="reportsSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
-          <h4 class="text-sm font-black text-slate-900">تقرير أداء المطاعم والطلبات</h4>
-          <div id="reportsBreakdownList" class="space-y-2 text-xs"></div>
-        </div>
-      </div>
-
-      <!-- Tab 7: Delivery Settings -->
-      <div id="pane-delivery" class="admin-pane hidden space-y-3">
-        <div class="grid sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">اسم المطعم النشط</label>
-            <input id="cfgRestName" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">واتساب مكتب التوصيل</label>
-            <input id="cfgHubPhone" placeholder="2010xxxxxxxx" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">سعر التوصيل الأساسي (جنيه)</label>
-            <input id="cfgBaseDelivery" type="number" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">سعر الكيلومتر الإضافي (جنيه/كم)</label>
-            <input id="cfgKmDelivery" type="number" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-          </div>
-        </div>
-        <button type="button" id="saveDeliveryBtn" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold">حفظ إعدادات المطعم والتوصيل</button>
+        <div id="reportsBreakdownList" class="space-y-2 text-xs"></div>
       </div>
     </div>
   </div>
 
-  <!-- Custom Alert / Toast Banner (Non-blocking & avoids false popups) -->
+  <!-- Toast Banner -->
   <div id="toastBanner" class="hidden fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[70] bg-slate-900 text-white text-xs sm:text-sm font-extrabold px-5 py-3 rounded-2xl shadow-xl border border-slate-700"></div>
 
   <footer class="max-w-7xl mx-auto px-4 pt-10 pb-6 text-center text-xs text-slate-400">
@@ -348,10 +406,20 @@
 
   <script>
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=75';
+    const ALL_PERMS = ['menu', 'orders', 'restaurants', 'vendors', 'drivers', 'reports'];
+    const PERM_LABELS = {
+      menu: 'الأقسام والأصناف',
+      orders: 'الطلبات والحالة',
+      restaurants: 'المطاعم واللوكيشن',
+      vendors: 'البائعون والصلاحيات',
+      drivers: 'الطيارون',
+      reports: 'التقارير'
+    };
 
+    // Branches with coordinates (Alexandria branches: Smouha & El Agamy)
     let restaurants = [
-      { id: 'r1', name: 'مطعم البرنس التجريبي', address: 'سموحة - الإسكندرية', baseDeliveryFee: 20, pricePerKm: 3, hubWhatsapp: '201000000000' },
-      { id: 'r2', name: 'بيتزا وحلويات العجمي', address: 'العجمي الهانوفيل - الإسكندرية', baseDeliveryFee: 25, pricePerKm: 4, hubWhatsapp: '201100000000' }
+      { id: 'r1', name: 'فرع سموحة', address: 'سموحة - الإسكندرية', lat: 31.2156, lng: 29.9553, zoneRadiusKm: 8, baseDeliveryFee: 20, pricePerKm: 3 },
+      { id: 'r2', name: 'فرع العجمي الهانوفيل', address: 'العجمي الهانوفيل - الإسكندرية', lat: 31.1489, lng: 29.8118, zoneRadiusKm: 10, baseDeliveryFee: 25, pricePerKm: 3 }
     ];
     let activeRestaurantId = 'r1';
 
@@ -364,50 +432,11 @@
     ];
 
     let menuItems = [
-      {
-        id: '1',
-        restaurantId: 'r1',
-        category: 'مشويات وعروض',
-        name: 'عرض نص فرخة مشوية + أرز + طحينة',
-        description: 'عرض يومي مميز يكفي فردين',
-        image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=75',
-        price: 220,
-        discountPrice: 179,
-        visible: true
-      },
-      {
-        id: '2',
-        restaurantId: 'r1',
-        category: 'مشويات وعروض',
-        name: 'وجبة كفتة حاتي (ربع كيلو)',
-        description: 'تقدم مع عيش بلدي وسلطة',
-        image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=75',
-        price: 190,
-        discountPrice: null,
-        visible: true
-      },
-      {
-        id: '3',
-        restaurantId: 'r1',
-        category: 'مقبلات ومشروبات',
-        name: 'بطاطس محمرة كبيرة + صوص جبنة',
-        description: 'مقرمشة وطازجة',
-        image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=75',
-        price: 75,
-        discountPrice: 59,
-        visible: true
-      },
-      {
-        id: '4',
-        restaurantId: 'r2',
-        category: 'بيتزا وفطائر',
-        name: 'بيتزا سوبر سوبريم وسط',
-        description: 'جبنة موتزاريلا، لحوم مدخنة، فلفل وزيتون',
-        image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=75',
-        price: 185,
-        discountPrice: 155,
-        visible: true
-      }
+      { id: '1', restaurantId: 'r1', category: 'مشويات وعروض', name: 'عرض نص فرخة مشوية + أرز + طحينة', description: 'عرض يومي مميز يكفي فردين', image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=75', price: 220, discountPrice: 179, visible: true },
+      { id: '2', restaurantId: 'r1', category: 'مشويات وعروض', name: 'وجبة كفتة حاتي (ربع كيلو)', description: 'تقدم مع عيش بلدي وسلطة', image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=75', price: 190, discountPrice: null, visible: true },
+      { id: '3', restaurantId: 'r1', category: 'مقبلات ومشروبات', name: 'بطاطس محمرة كبيرة + صوص جبنة', description: 'مقرمشة وطازجة', image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=75', price: 75, discountPrice: 59, visible: true },
+      { id: '4', restaurantId: 'r2', category: 'بيتزا وفطائر', name: 'بيتزا سوبر سوبريم وسط', description: 'جبنة موتزاريلا، لحوم مدخنة، فلفل وزيتون', image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=75', price: 185, discountPrice: 155, visible: true },
+      { id: '5', restaurantId: 'r2', category: 'مشويات وعروض', name: 'عرض وجبة شيش طاووق عجمي', description: 'شيش طاووق متبل مع أرز بسمتي وتومية', image: 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=800&q=75', price: 210, discountPrice: 175, visible: true }
     ];
 
     let vendors = [
@@ -415,10 +444,11 @@
       { id: 'v2', name: 'سارة إبراهيم', phone: '01298765432', restaurantId: 'r2' }
     ];
 
+    // Granular permissions per user (strictly enforced!)
     let systemUsers = [
-      { id: 'u1', fullName: 'المدير العام', username: 'admin', password: '1234', role: 'admin' },
-      { id: 'u2', fullName: 'مشرف الطلبات', username: 'orders', password: '1234', role: 'orders' },
-      { id: 'u3', fullName: 'مسؤول المنيو والبائعين', username: 'vendor', password: '1234', role: 'vendor' }
+      { id: 'u1', fullName: 'المدير العام', username: 'admin', password: '1234', restaurantScope: 'ALL', permissions: ['menu', 'orders', 'restaurants', 'vendors', 'drivers', 'reports'] },
+      { id: 'u2', fullName: 'مشرف الطلبات والطيارين', username: 'orders', password: '1234', restaurantScope: 'ALL', permissions: ['orders', 'drivers'] },
+      { id: 'u3', fullName: 'بائع فرع سموحة', username: 'vendor', password: '1234', restaurantScope: 'r1', permissions: ['menu'] }
     ];
 
     let drivers = [
@@ -427,11 +457,25 @@
       { id: 'd3', name: 'كابتن طارق سمير', phone: '01277788899', vehicle: 'سيارة', status: 'في توصيلة' }
     ];
 
+    let customerProfile = {
+      name: '',
+      phone: '',
+      address: '',
+      lat: null,
+      lng: null,
+      locationVerified: false
+    };
+
+    let calculatedNearest = null; // { branch, distanceKm, insideZone, deliveryFee }
     let orders = [];
     let selectedCategory = 'الكل';
     let orderMode = 'delivery';
     let cart = [];
     let currentUser = null;
+    let mapInstance = null;
+    let customerMarker = null;
+    let branchMarkers = [];
+    let zoneCircles = [];
     let toastTimer = null;
 
     function showToast(msg) {
@@ -439,12 +483,148 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(function() {
-        el.classList.add('hidden');
-      }, 2800);
+      toastTimer = setTimeout(function() { el.classList.add('hidden'); }, 3000);
+    }
+
+    // Haversine formula in km
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = function(v) { return (v * Math.PI) / 180; };
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function evaluateNearestBranch(lat, lng) {
+      if (typeof lat !== 'number' || typeof lng !== 'number' || !restaurants.length) return null;
+      let best = null;
+      restaurants.forEach(function(branch) {
+        const dist = haversineKm(lat, lng, Number(branch.lat || 31.2), Number(branch.lng || 29.9));
+        const insideZone = dist <= Number(branch.zoneRadiusKm || 10);
+        const extraKm = Math.max(0, Math.ceil(dist - 2));
+        const fee = Math.round(Number(branch.baseDeliveryFee || 20) + extraKm * Number(branch.pricePerKm || 3));
+        if (!best || dist < best.distanceKm) {
+          best = {
+            branch: branch,
+            distanceKm: Number(dist.toFixed(1)),
+            insideZone: insideZone,
+            deliveryFee: fee
+          };
+        }
+      });
+      return best;
+    }
+
+    function applyLocationUpdate(lat, lng, sourceLabel) {
+      customerProfile.lat = lat;
+      customerProfile.lng = lng;
+      customerProfile.locationVerified = true;
+
+      calculatedNearest = evaluateNearestBranch(lat, lng);
+      if (calculatedNearest) {
+        activeRestaurantId = calculatedNearest.branch.id;
+      }
+
+      document.getElementById('regLocStatusText').textContent = 'تم تحديد الموقع (' + lat.toFixed(4) + ', ' + lng.toFixed(4) + ')';
+      document.getElementById('mapStatusText').textContent = (sourceLabel || 'موقع محدث') + ' • يمكنك تحريك الدبوس لتغيير النقطة';
+
+      updateMapMarkers();
+      syncAllStorefront();
+    }
+
+    function requestCustomerGPS(onSuccessCallback) {
+      if (!navigator.geolocation) {
+        showToast('المتصفح لا يدعم تحديد الموقع التلقائي');
+        return;
+      }
+      document.getElementById('mapStatusText').textContent = 'جاري طلب إذن الموقع وتحديد إحداثياتك...';
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          applyLocationUpdate(pos.coords.latitude, pos.coords.longitude, 'GPS مباشر');
+          if (typeof onSuccessCallback === 'function') onSuccessCallback();
+        },
+        function() {
+          document.getElementById('mapStatusText').textContent = 'تعذر فتح GPS تلقائياً — اضغط على الخريطة لتحديد موقعك يدوياً';
+          showToast('برجاء السماح بالوصول للموقع أو النقر على الخريطة لتحديد موقعك');
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function initMap() {
+      if (typeof L === 'undefined') return;
+      const defaultLat = 31.185;
+      const defaultLng = 29.89;
+      mapInstance = L.map('liveMap').setView([defaultLat, defaultLng], 11);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(mapInstance);
+
+      mapInstance.on('click', function(e) {
+        applyLocationUpdate(e.latlng.lat, e.latlng.lng, 'تحديد يدوي من الخريطة');
+      });
+
+      updateMapMarkers();
+    }
+
+    function updateMapMarkers() {
+      if (!mapInstance || typeof L === 'undefined') return;
+
+      branchMarkers.forEach(function(m) { mapInstance.removeLayer(m); });
+      zoneCircles.forEach(function(c) { mapInstance.removeLayer(c); });
+      branchMarkers = [];
+      zoneCircles = [];
+
+      restaurants.forEach(function(r) {
+        const bLat = Number(r.lat || 31.2);
+        const bLng = Number(r.lng || 29.9);
+        const isSelected = calculatedNearest && calculatedNearest.branch.id === r.id;
+
+        const marker = L.circleMarker([bLat, bLng], {
+          radius: isSelected ? 10 : 8,
+          color: isSelected ? '#e11d48' : '#0f172a',
+          fillColor: isSelected ? '#e11d48' : '#334155',
+          fillOpacity: 0.9
+        }).addTo(mapInstance).bindPopup('<strong>' + r.name + '</strong><br/>' + r.address + '<br/>زون التوصيل: ' + (r.zoneRadiusKm || 10) + ' كم');
+
+        const circle = L.circle([bLat, bLng], {
+          radius: Number(r.zoneRadiusKm || 10) * 1000,
+          color: isSelected ? '#e11d48' : '#64748b',
+          weight: isSelected ? 2 : 1,
+          fillOpacity: isSelected ? 0.12 : 0.04
+        }).addTo(mapInstance);
+
+        branchMarkers.push(marker);
+        zoneCircles.push(circle);
+      });
+
+      if (customerProfile.locationVerified && typeof customerProfile.lat === 'number') {
+        if (!customerMarker) {
+          customerMarker = L.marker([customerProfile.lat, customerProfile.lng], { draggable: true }).addTo(mapInstance);
+          customerMarker.bindPopup('موقعك الحالي');
+          customerMarker.on('dragend', function(ev) {
+            const p = ev.target.getLatLng();
+            applyLocationUpdate(p.lat, p.lng, 'سحب دبوس العميل');
+          });
+        } else {
+          customerMarker.setLatLng([customerProfile.lat, customerProfile.lng]);
+        }
+
+        const boundsPoints = [[customerProfile.lat, customerProfile.lng]];
+        if (calculatedNearest) {
+          boundsPoints.push([Number(calculatedNearest.branch.lat), Number(calculatedNearest.branch.lng)]);
+        }
+        mapInstance.fitBounds(boundsPoints, { padding: [30, 30], maxZoom: 14 });
+      }
     }
 
     function getActiveRestaurant() {
+      if (calculatedNearest && calculatedNearest.branch) return calculatedNearest.branch;
       return restaurants.find(function(r) { return r.id === activeRestaurantId; }) || restaurants[0];
     }
 
@@ -453,40 +633,46 @@
     }
 
     function getVisibleStorefrontItems() {
+      const r = getActiveRestaurant();
       const activeCatSet = new Set(getActiveCategoryNames());
       return menuItems.filter(function(item) {
-        return item.restaurantId === activeRestaurantId && item.visible !== false && activeCatSet.has(item.category);
+        return item.restaurantId === r.id && item.visible !== false && activeCatSet.has(item.category);
       });
     }
 
-    function syncRestaurantHeader() {
+    function syncAllStorefront() {
       const r = getActiveRestaurant();
       document.getElementById('brandLogo').textContent = (r.name || 'م').trim().charAt(0) || 'م';
       document.getElementById('restName').textContent = r.name;
-      document.getElementById('restMeta').textContent = r.address + ' • توصيل يبدأ من ' + r.baseDeliveryFee + ' ج';
+      const feePreview = calculatedNearest && orderMode === 'delivery' ? calculatedNearest.deliveryFee : r.baseDeliveryFee;
+      document.getElementById('restMeta').textContent = r.address + ' • التوصيل: ' + feePreview + ' ج';
       document.getElementById('heroTitle').textContent = 'منيو ' + r.name;
-      document.getElementById('activeRestBadge').textContent = 'الفرع الحالي: ' + r.address;
 
-      const switcher = document.getElementById('restaurantSwitcher');
-      switcher.innerHTML = '';
-      restaurants.forEach(function(rest) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        const isCurrent = rest.id === activeRestaurantId;
-        btn.className = isCurrent
-          ? 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-rose-600 text-white shadow'
-          : 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white/10 hover:bg-white/20 text-white';
-        btn.textContent = rest.name + ' (' + rest.address.split('-')[0].trim() + ')';
-        btn.addEventListener('click', function() {
-          activeRestaurantId = rest.id;
-          selectedCategory = 'الكل';
-          syncRestaurantHeader();
-          renderCategoryPills();
-          renderMenu();
-          renderCartPanels();
-        });
-        switcher.appendChild(btn);
-      });
+      const custBtn = document.getElementById('customerLoginTopBtn');
+      if (customerProfile.name && customerProfile.phone) {
+        custBtn.textContent = customerProfile.name + ' (' + customerProfile.phone + ')';
+      } else {
+        custBtn.textContent = 'دخول / تسجيل العميل';
+      }
+
+      if (calculatedNearest) {
+        document.getElementById('assignedBranchLabel').textContent = calculatedNearest.branch.name;
+        document.getElementById('zoneDistanceLabel').textContent =
+          'المسافة: ' + calculatedNearest.distanceKm + ' كم • ' +
+          (calculatedNearest.insideZone ? 'داخل زون التوصيل' : 'خارج الزون المعتاد (حساب خاص)');
+        document.getElementById('nearestBranchSummary').textContent =
+          'تم اختيار «' + calculatedNearest.branch.name + '» تلقائياً لأنه الأقرب لموقعك (' + calculatedNearest.distanceKm + ' كم).';
+      } else {
+        document.getElementById('assignedBranchLabel').textContent = r.name;
+        document.getElementById('zoneDistanceLabel').textContent = 'فعّل موقعك لحساب المسافة بدقة';
+        document.getElementById('nearestBranchSummary').textContent =
+          'الفرع المعروض حالياً: ' + r.name + ' (' + r.address + ') — اضغط "تحديد موقعي" لفرز الفروع حسب موقعك.';
+      }
+
+      renderCategoryPills();
+      renderMenu();
+      renderCartPanels();
+      renderCustomerOrderTracker();
     }
 
     function setOrderMode(mode) {
@@ -497,21 +683,15 @@
       document.getElementById('modePickupBtn').className = mode === 'pickup'
         ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white'
         : 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-600';
-      renderCartPanels();
+      syncAllStorefront();
     }
 
     function renderCategoryPills() {
-      const visibleItems = getVisibleStorefrontItems();
-      const itemCats = Array.from(new Set(visibleItems.map(function(i) { return i.category; })));
       const activeCats = getActiveCategoryNames();
-      const mergedCats = ['الكل'].concat(activeCats.filter(function(c) {
-        return itemCats.indexOf(c) !== -1 || categories.some(function(catObj) { return catObj.name === c && catObj.active; });
-      }));
-
+      const mergedCats = ['الكل'].concat(activeCats);
       if (selectedCategory !== 'الكل' && mergedCats.indexOf(selectedCategory) === -1) {
         selectedCategory = 'الكل';
       }
-
       const box = document.getElementById('categoryPills');
       box.innerHTML = '';
       mergedCats.forEach(function(cat) {
@@ -542,7 +722,7 @@
       const grid = document.getElementById('menuGrid');
       grid.innerHTML = '';
       if (!filtered.length) {
-        grid.innerHTML = '<div class="sm:col-span-2 bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-500 text-sm">لا توجد أصناف ظاهرة حالياً في هذا القسم. يمكنك تفعيل الأقسام أو إضافة أصناف من لوحة الإدارة.</div>';
+        grid.innerHTML = '<div class="sm:col-span-2 bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-500 text-sm">لا توجد أصناف ظاهرة حالياً في هذا القسم لهذا الفرع.</div>';
         return;
       }
 
@@ -555,7 +735,6 @@
 
         const imgWrap = document.createElement('div');
         imgWrap.className = 'relative h-44 bg-slate-100';
-
         const img = document.createElement('img');
         img.src = item.image || FALLBACK_IMG;
         img.alt = item.name;
@@ -572,39 +751,22 @@
 
         const catBadge = document.createElement('span');
         catBadge.className = 'absolute bottom-3 left-3 bg-slate-950/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg';
-        catBadge.textContent = item.category || 'عام';
+        catBadge.textContent = item.category;
         imgWrap.appendChild(catBadge);
 
         const body = document.createElement('div');
         body.className = 'p-4 flex-1 flex flex-col justify-between gap-3';
 
         const info = document.createElement('div');
-        const title = document.createElement('h3');
-        title.className = 'font-extrabold text-base text-slate-900';
-        title.textContent = item.name;
-
-        const desc = document.createElement('p');
-        desc.className = 'text-xs text-slate-500 mt-1';
-        desc.textContent = item.description || 'طازج ومعد خصيصاً عند الطلب';
-
-        info.appendChild(title);
-        info.appendChild(desc);
+        info.innerHTML = '<h3 class="font-extrabold text-base text-slate-900">' + item.name + '</h3>' +
+          '<p class="text-xs text-slate-500 mt-1">' + (item.description || 'طازج ومعد خصيصاً عند الطلب') + '</p>';
 
         const footer = document.createElement('div');
         footer.className = 'flex items-center justify-between pt-2 border-t border-slate-100';
 
         const priceBox = document.createElement('div');
-        const priceSpan = document.createElement('span');
-        priceSpan.className = 'text-base font-black text-slate-900';
-        priceSpan.textContent = finalPrice + ' ج';
-        priceBox.appendChild(priceSpan);
-
-        if (hasDiscount) {
-          const oldSpan = document.createElement('span');
-          oldSpan.className = 'text-xs line-through text-slate-400 mr-1.5';
-          oldSpan.textContent = item.price + ' ج';
-          priceBox.appendChild(oldSpan);
-        }
+        priceBox.innerHTML = '<span class="text-base font-black text-slate-900">' + finalPrice + ' ج</span>' +
+          (hasDiscount ? '<span class="text-xs line-through text-slate-400 mr-1.5">' + item.price + ' ج</span>' : '');
 
         const addBtn = document.createElement('button');
         addBtn.type = 'button';
@@ -614,10 +776,8 @@
 
         footer.appendChild(priceBox);
         footer.appendChild(addBtn);
-
         body.appendChild(info);
         body.appendChild(footer);
-
         card.appendChild(imgWrap);
         card.appendChild(body);
         grid.appendChild(card);
@@ -633,7 +793,7 @@
       if (existing) existing.qty += 1;
       else cart.push({ id: item.id, name: item.name, price: price, qty: 1 });
       renderCartPanels();
-      showToast('تمت إضافة "' + item.name + '" إلى السلة');
+      showToast('تمت إضافة "' + item.name + '" للسلة');
     }
 
     function changeQty(id, delta) {
@@ -643,28 +803,17 @@
       renderCartPanels();
     }
 
-    // Preserve customer inputs across re-renders so typing is never wiped out
-    function captureCustomerInputs() {
-      const names = Array.from(document.querySelectorAll('.cust-name-input')).map(function(i) { return i.value; });
-      const phones = Array.from(document.querySelectorAll('.cust-phone-input')).map(function(i) { return i.value; });
-      const addrs = Array.from(document.querySelectorAll('.cust-addr-input')).map(function(i) { return i.value; });
-      return {
-        name: names.find(function(v) { return v.trim() !== ''; }) || (names[0] || ''),
-        phone: phones.find(function(v) { return v.trim() !== ''; }) || (phones[0] || ''),
-        addr: addrs.find(function(v) { return v.trim() !== ''; }) || (addrs[0] || '')
-      };
+    function getCurrentDeliveryFee() {
+      if (!cart.length || orderMode !== 'delivery') return 0;
+      if (calculatedNearest) return Number(calculatedNearest.deliveryFee);
+      const r = getActiveRestaurant();
+      return Number(r.baseDeliveryFee || 20);
     }
 
-    function restoreCustomerInputs(saved) {
-      document.querySelectorAll('.cust-name-input').forEach(function(i) { if (!i.value && saved.name) i.value = saved.name; });
-      document.querySelectorAll('.cust-phone-input').forEach(function(i) { if (!i.value && saved.phone) i.value = saved.phone; });
-      document.querySelectorAll('.cust-addr-input').forEach(function(i) { if (!i.value && saved.addr) i.value = saved.addr; });
-    }
-
-    function buildCartHtml(savedInputs) {
+    function buildCartHtml() {
       const r = getActiveRestaurant();
       const subtotal = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
-      const deliveryFee = (cart.length && orderMode === 'delivery') ? Number(r.baseDeliveryFee || 20) : 0;
+      const deliveryFee = getCurrentDeliveryFee();
       const total = subtotal + deliveryFee;
 
       const listHtml = !cart.length
@@ -683,47 +832,55 @@
             );
           }).join('');
 
+      const customerStatusBanner = (customerProfile.name && customerProfile.phone)
+        ? '<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-950 flex items-center justify-between gap-2">' +
+            '<div><strong>' + customerProfile.name + '</strong> • ' + customerProfile.phone + '<br/>' +
+            '<span class="text-[11px] text-emerald-700">' + (customerProfile.locationVerified ? 'الموقع مفعّل • الفرع الأقرب: ' + r.name : 'الموقع غير مفعّل بعد') + '</span></div>' +
+            '<button type="button" class="edit-cust-btn px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-[11px] font-extrabold shrink-0">تعديل</button>' +
+          '</div>'
+        : '<div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-950 flex items-center justify-between gap-2">' +
+            '<span>يلزم تسجيل الاسم والتليفون وفتح الموقع قبل إتمام الطلب.</span>' +
+            '<button type="button" class="edit-cust-btn px-3 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-extrabold shrink-0">تسجيل وفتح الموقع</button>' +
+          '</div>';
+
       return (
-        '<div class="max-h-52 overflow-y-auto">' + listHtml + '</div>' +
-        '<div class="space-y-2 pt-2 border-t border-slate-100">' +
-          '<input type="text" placeholder="الاسم بالكامل *" value="' + (savedInputs.name || '').replace(/"/g, '&quot;') + '" class="cust-name-input w-full border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm" />' +
-          '<input type="tel" placeholder="رقم الموبايل *" value="' + (savedInputs.phone || '').replace(/"/g, '&quot;') + '" class="cust-phone-input w-full border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm" />' +
-          (orderMode === 'delivery' ? '<input type="text" placeholder="عنوان التوصيل بالتفصيل *" value="' + (savedInputs.addr || '').replace(/"/g, '&quot;') + '" class="cust-addr-input w-full border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm" />' : '') +
-          '<div class="checkout-error hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2"></div>' +
-        '</div>' +
+        '<div class="max-h-48 overflow-y-auto">' + listHtml + '</div>' +
+        customerStatusBanner +
+        '<div class="checkout-error hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></div>' +
         '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1 text-xs">' +
+          '<div class="flex justify-between"><span>الفرع المنفّذ:</span><span class="font-extrabold">' + r.name + '</span></div>' +
           '<div class="flex justify-between"><span>قيمة الأصناف:</span><span class="font-bold">' + subtotal + ' جنيه</span></div>' +
           '<div class="flex justify-between"><span>التوصيل:</span><span class="font-bold">' + deliveryFee + ' جنيه</span></div>' +
           '<div class="flex justify-between text-sm font-black pt-1 border-t border-slate-200"><span>الإجمالي:</span><span>' + total + ' جنيه</span></div>' +
         '</div>' +
-        '<button type="button" data-submit-order="1" class="submit-order-btn w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black">تأكيد الطلب الآن</button>'
+        '<button type="button" class="submit-order-btn w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black">تأكيد الطلب الآن</button>'
       );
     }
 
     function renderCartPanels() {
-      const savedInputs = captureCustomerInputs();
-      const r = getActiveRestaurant();
       const subtotal = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
-      const deliveryFee = (cart.length && orderMode === 'delivery') ? Number(r.baseDeliveryFee || 20) : 0;
+      const deliveryFee = getCurrentDeliveryFee();
       const total = subtotal + deliveryFee;
       const count = cart.reduce(function(s, i) { return s + i.qty; }, 0);
 
       document.getElementById('headerCartBadge').textContent = count;
       document.getElementById('mobileBarTotal').textContent = total + ' جنيه';
       document.getElementById('mobileBarCount').textContent = count;
-      document.getElementById('desktopCartPanel').innerHTML = '<h3 class="text-base font-black border-b border-slate-100 pb-3">سلة الطلبات</h3>' + buildCartHtml(savedInputs);
-      const modalBody = document.getElementById('modalCartContent');
-      if (modalBody) modalBody.innerHTML = buildCartHtml(savedInputs);
 
-      restoreCustomerInputs(savedInputs);
+      document.getElementById('desktopCartPanel').innerHTML = '<h3 class="text-base font-black border-b border-slate-100 pb-3">سلة الطلبات</h3>' + buildCartHtml();
+      const modalBody = document.getElementById('modalCartContent');
+      if (modalBody) modalBody.innerHTML = buildCartHtml();
 
       document.querySelectorAll('.qty-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
           changeQty(btn.getAttribute('data-qty-id'), Number(btn.getAttribute('data-delta')));
         });
       });
+      document.querySelectorAll('.edit-cust-btn').forEach(function(btn) {
+        btn.addEventListener('click', openCustomerAuthModal);
+      });
       document.querySelectorAll('.submit-order-btn').forEach(function(btn) {
-        btn.addEventListener('click', function(e) { submitOrderFromContainer(e.target.closest('div').parentElement); });
+        btn.addEventListener('click', function(e) { submitOrderAction(e.target.parentElement); });
       });
     }
 
@@ -740,83 +897,157 @@
       m.classList.remove('flex');
     }
 
-    function submitOrderFromContainer(container) {
-      const scope = container || document;
-      const errBox = scope.querySelector('.checkout-error');
+    function openCustomerAuthModal() {
+      document.getElementById('regCustName').value = customerProfile.name || '';
+      document.getElementById('regCustPhone').value = customerProfile.phone || '';
+      document.getElementById('regCustAddr').value = customerProfile.address || '';
+      document.getElementById('custAuthError').classList.add('hidden');
+      const m = document.getElementById('customerAuthModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (!customerProfile.locationVerified) {
+        requestCustomerGPS();
+      }
+    }
+
+    function closeCustomerAuthModal() {
+      const m = document.getElementById('customerAuthModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveCustomerProfile() {
+      const name = (document.getElementById('regCustName').value || '').trim();
+      const phone = (document.getElementById('regCustPhone').value || '').trim();
+      const addr = (document.getElementById('regCustAddr').value || '').trim();
+      const errBox = document.getElementById('custAuthError');
+
+      if (!name || !phone) {
+        errBox.textContent = 'برجاء إدخال الاسم ورقم التليفون.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!customerProfile.locationVerified || typeof customerProfile.lat !== 'number') {
+        errBox.textContent = 'برجاء الضغط على "فتح الموقع الآن" أو تحديد موقعك على الخريطة أولاً.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      customerProfile.name = name;
+      customerProfile.phone = phone;
+      customerProfile.address = addr || 'موقع GPS محدد على الخريطة';
+      errBox.classList.add('hidden');
+      closeCustomerAuthModal();
+      syncAllStorefront();
+      showToast('تم تسجيل بياناتك وتحديد الفرع الأقرب تلقائياً');
+    }
+
+    // Enforce customer registration + location permission before placing order
+    function submitOrderAction(parentContainer) {
+      const errBox = parentContainer ? parentContainer.querySelector('.checkout-error') : null;
       const setErr = function(msg) {
         if (errBox) {
           errBox.textContent = msg;
           errBox.classList.remove('hidden');
+        } else {
+          showToast(msg);
         }
       };
       if (errBox) errBox.classList.add('hidden');
 
       if (!cart.length) {
-        setErr('أضف صنفاً أولاً إلى السلة قبل تأكيد الطلب.');
+        setErr('أضف صنفاً أولاً إلى السلة.');
         return;
       }
 
-      const saved = captureCustomerInputs();
-      const nameEl = scope.querySelector('.cust-name-input');
-      const phoneEl = scope.querySelector('.cust-phone-input');
-      const addrEl = scope.querySelector('.cust-addr-input');
-
-      const name = ((nameEl && nameEl.value) || saved.name || '').trim();
-      const phone = ((phoneEl && phoneEl.value) || saved.phone || '').trim();
-      const addr = orderMode === 'delivery'
-        ? (((addrEl && addrEl.value) || saved.addr || '').trim())
-        : 'استلام من الفرع';
-
-      if (!name && !phone) {
-        setErr('برجاء كتابة الاسم بالكامل ورقم الموبايل في الخانات المخصصة.');
-        return;
-      }
-      if (!name) {
-        setErr('برجاء إدخال الاسم بالكامل.');
-        return;
-      }
-      if (!phone) {
-        setErr('برجاء إدخال رقم الموبايل.');
-        return;
-      }
-      if (orderMode === 'delivery' && !addr) {
-        setErr('برجاء إدخال عنوان التوصيل بالتفصيل.');
+      if (!customerProfile.name || !customerProfile.phone) {
+        setErr('يجب تسجيل الاسم ورقم التليفون أولاً — جاري فتح نافذة التسجيل...');
+        openCustomerAuthModal();
         return;
       }
 
-      const r = getActiveRestaurant();
+      if (!customerProfile.locationVerified || typeof customerProfile.lat !== 'number') {
+        setErr('يجب فتح الموقع (GPS) أولاً لتحديد الفرع الأقرب وحساب الزون.');
+        requestCustomerGPS(function() {
+          showToast('تم تحديد موقعك! اضغط "تأكيد الطلب الآن" لإتمام الطلب');
+        });
+        return;
+      }
+
+      const branchEval = evaluateNearestBranch(customerProfile.lat, customerProfile.lng) || {
+        branch: getActiveRestaurant(),
+        distanceKm: 1.5,
+        insideZone: true,
+        deliveryFee: Number(getActiveRestaurant().baseDeliveryFee || 20)
+      };
+
       const subtotal = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
-      const deliveryFee = orderMode === 'delivery' ? Number(r.baseDeliveryFee || 20) : 0;
+      const deliveryFee = orderMode === 'delivery' ? Number(branchEval.deliveryFee) : 0;
       const itemsSummary = cart.map(function(i) { return i.name + ' ×' + i.qty; }).join('، ');
 
       const newOrder = {
         id: 'ORD-' + (orders.length + 101),
-        restaurantId: r.id,
-        restaurantName: r.name,
-        name: name,
-        phone: phone,
-        addr: addr,
-        mode: orderMode,
+        restaurantId: branchEval.branch.id,
+        restaurantName: branchEval.branch.name,
+        distanceKm: branchEval.distanceKm,
+        insideZone: branchEval.insideZone,
+        customerName: customerProfile.name,
+        customerPhone: customerProfile.phone,
+        customerAddress: customerProfile.address,
         itemsSummary: itemsSummary,
         driverId: '',
         total: subtotal + deliveryFee,
-        status: 'قيد المراجعة'
+        status: 'تم استلام الطلب'
       };
+
       orders.unshift(newOrder);
       cart = [];
       closeCartDrawer();
       renderCartPanels();
-
-      const tracker = document.getElementById('orderTrackerCard');
-      tracker.classList.remove('hidden');
-      tracker.classList.add('flex');
-      document.getElementById('trackerTitle').textContent = 'متابعة الطلب ' + newOrder.id + ' (' + newOrder.restaurantName + ')';
-      document.getElementById('trackerStatus').textContent = 'الحالة الحالية: ' + newOrder.status + ' • ' + newOrder.itemsSummary;
-      document.getElementById('trackerTotal').textContent = newOrder.total + ' جنيه';
-      showToast('تم إرسال طلبك بنجاح! رقم الطلب: ' + newOrder.id);
+      renderCustomerOrderTracker();
+      showToast('تم إرسال طلبك ' + newOrder.id + ' إلى ' + newOrder.restaurantName);
     }
 
-    // Admin Login & Access Control
+    function renderCustomerOrderTracker() {
+      const card = document.getElementById('orderTrackerCard');
+      if (!orders.length) {
+        card.classList.add('hidden');
+        return;
+      }
+      const latest = orders[0];
+      card.classList.remove('hidden');
+
+      const stages = ['تم استلام الطلب', 'جاري التحضير', 'خرج مع الطيار', 'تم التوصيل'];
+      const activeIdx = Math.max(0, stages.indexOf(latest.status));
+
+      document.getElementById('trackerTitle').textContent = 'متابعة الأوردر #' + latest.id + ' • ' + latest.restaurantName;
+      document.getElementById('trackerSubtitle').textContent =
+        'العميل: ' + latest.customerName + ' (' + latest.customerPhone + ') • المسافة: ' + latest.distanceKm + ' كم • ' + latest.itemsSummary;
+      document.getElementById('trackerStageBadge').textContent = latest.status;
+      document.getElementById('trackerTotal').textContent = latest.total + ' جنيه';
+
+      const stepsBar = document.getElementById('trackerStepsBar');
+      stepsBar.innerHTML = '';
+      stages.forEach(function(st, idx) {
+        const done = idx <= activeIdx;
+        const stepDiv = document.createElement('div');
+        stepDiv.className = done
+          ? 'rounded-xl p-2.5 bg-emerald-600 text-white font-extrabold text-center'
+          : 'rounded-xl p-2.5 bg-slate-100 text-slate-400 font-bold text-center';
+        stepDiv.textContent = (idx + 1) + '. ' + st;
+        stepsBar.appendChild(stepDiv);
+      });
+
+      const drv = drivers.find(function(d) { return d.id === latest.driverId; });
+      const drvBox = document.getElementById('trackerDriverInfo');
+      if (drv) {
+        drvBox.textContent = 'الطيار المعين للأوردر: ' + drv.name + ' • موبايل: ' + drv.phone + ' (' + drv.vehicle + ')';
+      } else {
+        drvBox.textContent = 'حالة الطيار: جاري تجهيز الطلب وتعيين طيار من الفرع الأقرب (' + latest.restaurantName + ').';
+      }
+    }
+
+    // Admin Login & Strict Permission Enforcement
     function openAdminAccess() {
       if (currentUser) {
         openOwnerPanel();
@@ -849,30 +1080,52 @@
         return;
       }
       currentUser = found;
-      errEl.classList.add('hidden');
+      if (found.restaurantScope && found.restaurantScope !== 'ALL') {
+        activeRestaurantId = found.restaurantScope;
+        calculatedNearest = null;
+        syncAllStorefront();
+      }
       closeAdminLogin();
       openOwnerPanel();
-      showToast('مرحباً ' + found.fullName);
+      showToast('تم الدخول بحساب: ' + found.fullName);
     }
 
     function logoutAdmin() {
       currentUser = null;
       closeOwnerPanel();
-      showToast('تم تسجيل الخروج من الإدارة');
+      showToast('تم تسجيل الخروج');
+    }
+
+    function userHasPerm(permKey) {
+      if (!currentUser) return false;
+      return Array.isArray(currentUser.permissions) && currentUser.permissions.indexOf(permKey) !== -1;
     }
 
     function openOwnerPanel() {
-      const r = getActiveRestaurant();
-      document.getElementById('currentSessionBadge').textContent = currentUser.fullName + ' (' + currentUser.role + ')';
-      document.getElementById('cfgRestName').value = r.name;
-      document.getElementById('cfgHubPhone').value = r.hubWhatsapp || '';
-      document.getElementById('cfgBaseDelivery').value = r.baseDeliveryFee || 20;
-      document.getElementById('cfgKmDelivery').value = r.pricePerKm || 3;
+      if (!currentUser) return;
+      const allowedTabs = ALL_PERMS.filter(function(p) { return userHasPerm(p); });
+      if (!allowedTabs.length) {
+        showToast('لا توجد صلاحيات مفعلة لهذا الحساب');
+        return;
+      }
+
+      document.getElementById('currentSessionBadge').textContent = currentUser.fullName + ' (@' + currentUser.username + ')';
+      document.getElementById('permissionSummaryText').textContent =
+        'الصلاحيات المسموحة: ' + allowedTabs.map(function(p) { return PERM_LABELS[p]; }).join(' • ');
+
+      document.querySelectorAll('.admin-tab-btn').forEach(function(btn) {
+        const perm = btn.getAttribute('data-perm');
+        if (userHasPerm(perm)) {
+          btn.classList.remove('hidden');
+        } else {
+          btn.classList.add('hidden');
+        }
+      });
 
       const m = document.getElementById('ownerDrawerModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
-      switchOwnerTab('menu');
+      switchOwnerTab(allowedTabs[0]);
     }
 
     function closeOwnerPanel() {
@@ -882,14 +1135,20 @@
     }
 
     function switchOwnerTab(tab) {
+      if (!userHasPerm(tab)) {
+        showToast('ليس لديك صلاحية الدخول إلى هذا القسم');
+        return;
+      }
       document.querySelectorAll('.admin-pane').forEach(function(p) { p.classList.add('hidden'); });
       document.querySelectorAll('.admin-tab-btn').forEach(function(b) {
-        b.className = 'admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700';
+        b.className = b.className.replace('bg-slate-900 text-white', 'bg-slate-100 text-slate-700');
       });
-      const targetPane = document.getElementById('pane-' + tab);
-      if (targetPane) targetPane.classList.remove('hidden');
+
+      document.getElementById('pane-' + tab).classList.remove('hidden');
       const activeBtn = document.querySelector('.admin-tab-btn[data-tab="' + tab + '"]');
-      if (activeBtn) activeBtn.className = 'admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white';
+      if (activeBtn) {
+        activeBtn.className = activeBtn.className.replace('bg-slate-100 text-slate-700', 'bg-slate-900 text-white');
+      }
 
       if (tab === 'menu') renderAdminMenuTab();
       if (tab === 'orders') renderAdminOrdersTab();
@@ -899,7 +1158,7 @@
       if (tab === 'reports') renderReportsTab();
     }
 
-    // Tab 1: Categories & Menu Items
+    // Tab 1: Categories & Items
     function renderAdminMenuTab() {
       const catBox = document.getElementById('adminCategoriesList');
       catBox.innerHTML = '';
@@ -908,69 +1167,53 @@
         row.className = 'flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2.5';
 
         const left = document.createElement('div');
-        const title = document.createElement('div');
-        title.className = 'text-xs font-extrabold text-slate-900';
-        title.textContent = cat.name;
-        const status = document.createElement('div');
-        status.className = cat.active ? 'text-[11px] font-bold text-emerald-600' : 'text-[11px] font-bold text-slate-400';
-        status.textContent = cat.active ? 'مفعل للعملاء' : 'مخفي عن العملاء';
-        left.appendChild(title);
-        left.appendChild(status);
+        left.innerHTML = '<div class="text-xs font-extrabold text-slate-900">' + cat.name + '</div>' +
+          '<div class="text-[11px] font-bold ' + (cat.active ? 'text-emerald-600' : 'text-slate-400') + '">' + (cat.active ? 'مفعل للعملاء' : 'مخفي عن العملاء') + '</div>';
 
-        const toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = cat.active
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = cat.active
           ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900'
           : 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white';
-        toggleBtn.textContent = cat.active ? 'إخفاء' : 'تفعيل';
-        toggleBtn.addEventListener('click', function() {
+        btn.textContent = cat.active ? 'إخفاء' : 'تفعيل';
+        btn.addEventListener('click', function() {
           cat.active = !cat.active;
           renderCategoryPills();
           renderMenu();
           renderAdminMenuTab();
-          showToast(cat.active ? 'تم تفعيل قسم ' + cat.name : 'تم إخفاء قسم ' + cat.name + ' عن العملاء');
+          showToast(cat.active ? 'تم تفعيل قسم ' + cat.name : 'تم إخفاء قسم ' + cat.name);
         });
 
         row.appendChild(left);
-        row.appendChild(toggleBtn);
+        row.appendChild(btn);
         catBox.appendChild(row);
       });
 
       const select = document.getElementById('newItemCatSelect');
-      const prevVal = select.value;
       select.innerHTML = '';
       categories.forEach(function(cat) {
         const opt = document.createElement('option');
         opt.value = cat.name;
-        opt.textContent = cat.name + (cat.active ? '' : ' (مخفي حالياً)');
+        opt.textContent = cat.name + (cat.active ? '' : ' (مخفي)');
         select.appendChild(opt);
       });
-      if (prevVal && Array.from(select.options).some(function(o) { return o.value === prevVal; })) {
-        select.value = prevVal;
-      }
 
       const itemsList = document.getElementById('adminItemsManagerList');
       itemsList.innerHTML = '';
-      const restItems = menuItems.filter(function(m) { return m.restaurantId === activeRestaurantId; });
-      if (!restItems.length) {
-        itemsList.innerHTML = '<div class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">لا توجد أصناف في هذا المطعم بعد.</div>';
-        return;
-      }
+      const r = getActiveRestaurant();
+      const restItems = menuItems.filter(function(m) { return m.restaurantId === r.id; });
       restItems.forEach(function(item) {
         const row = document.createElement('div');
         row.className = 'flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5';
-
-        const info = document.createElement('div');
-        info.innerHTML = '<div class="text-xs sm:text-sm font-extrabold text-slate-900">' + item.name + ' <span class="text-xs font-bold text-rose-600">(' + item.category + ')</span></div>' +
-          '<div class="text-xs text-slate-500">السعر: ' + (item.discountPrice || item.price) + ' ج • ' + (item.visible !== false ? 'ظاهر' : 'مخفي') + '</div>';
+        row.innerHTML = '<div class="text-xs sm:text-sm font-extrabold text-slate-900">' + item.name + ' <span class="text-rose-600">(' + item.category + ')</span> • ' + (item.discountPrice || item.price) + ' ج</div>';
 
         const actions = document.createElement('div');
         actions.className = 'flex items-center gap-2';
 
         const visBtn = document.createElement('button');
         visBtn.type = 'button';
-        visBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-200 hover:bg-slate-100';
-        visBtn.textContent = item.visible !== false ? 'إخفاء الصنف' : 'إظهار الصنف';
+        visBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-200';
+        visBtn.textContent = item.visible !== false ? 'إخفاء' : 'إظهار';
         visBtn.addEventListener('click', function() {
           item.visible = item.visible === false ? true : false;
           renderMenu();
@@ -979,19 +1222,16 @@
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200';
+        delBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200';
         delBtn.textContent = 'حذف';
         delBtn.addEventListener('click', function() {
           menuItems = menuItems.filter(function(m) { return m.id !== item.id; });
-          renderCategoryPills();
           renderMenu();
           renderAdminMenuTab();
-          showToast('تم حذف الصنف');
         });
 
         actions.appendChild(visBtn);
         actions.appendChild(delBtn);
-        row.appendChild(info);
         row.appendChild(actions);
         itemsList.appendChild(row);
       });
@@ -999,44 +1239,32 @@
 
     function addQuickCategory() {
       const name = (document.getElementById('quickCategoryName').value || '').trim();
-      if (!name) {
-        showToast('اكتب اسم القسم أولاً');
-        return;
-      }
+      if (!name) { showToast('اكتب اسم القسم أولاً'); return; }
       const existing = categories.find(function(c) { return c.name === name; });
-      if (existing) {
-        existing.active = true;
-      } else {
-        categories.push({ id: 'c_' + Date.now(), name: name, active: true });
-      }
+      if (existing) existing.active = true;
+      else categories.push({ id: 'c_' + Date.now(), name: name, active: true });
       document.getElementById('quickCategoryName').value = '';
       renderCategoryPills();
       renderMenu();
       renderAdminMenuTab();
       document.getElementById('newItemCatSelect').value = name;
-      showToast('تمت إضافة القسم "' + name + '" وتفعيله');
+      showToast('تمت إضافة القسم "' + name + '"');
     }
 
     function createMenuItem() {
       const name = (document.getElementById('newItemName').value || '').trim();
-      const cat = document.getElementById('newItemCatSelect').value || (categories[0] && categories[0].name) || 'عام';
+      const cat = document.getElementById('newItemCatSelect').value;
       const price = Number(document.getElementById('newItemPrice').value);
       const disc = Number(document.getElementById('newItemDiscount').value);
       const visible = document.getElementById('newItemVisible').checked;
-
-      if (!name || !price) {
-        showToast('أدخل اسم الصنف والسعر الأساسي');
-        return;
-      }
+      if (!name || !price) { showToast('أدخل اسم الصنف والسعر'); return; }
 
       const catObj = categories.find(function(c) { return c.name === cat; });
-      if (catObj && !catObj.active) {
-        catObj.active = true;
-      }
+      if (catObj && !catObj.active) catObj.active = true;
 
       menuItems.unshift({
         id: String(Date.now()),
-        restaurantId: activeRestaurantId,
+        restaurantId: getActiveRestaurant().id,
         category: cat,
         name: name,
         description: (document.getElementById('newItemDesc').value || '').trim(),
@@ -1055,10 +1283,10 @@
       renderCategoryPills();
       renderMenu();
       renderAdminMenuTab();
-      showToast('تمت إضافة الصنف داخل قسم ' + cat);
+      showToast('تمت إضافة الصنف');
     }
 
-    // Tab 2: Orders & Manual Orders & Driver Assignment
+    // Tab 2: Orders & Status Progression
     function renderAdminOrdersTab() {
       const itemSel = document.getElementById('manualItemSelect');
       itemSel.innerHTML = '';
@@ -1070,43 +1298,39 @@
       });
 
       const drvSel = document.getElementById('manualDriverSelect');
-      drvSel.innerHTML = '<option value="">بدون تعيين طيار حالياً</option>';
+      drvSel.innerHTML = '<option value="">بدون طيار حالياً</option>';
       drivers.forEach(function(d) {
         const opt = document.createElement('option');
         opt.value = d.id;
-        opt.textContent = d.name + ' - ' + d.status;
+        opt.textContent = d.name + ' (' + d.status + ')';
         drvSel.appendChild(opt);
       });
 
       const box = document.getElementById('ownerPaneOrders');
       box.innerHTML = '';
       if (!orders.length) {
-        box.innerHTML = '<div class="text-sm text-slate-500 text-center py-6 bg-slate-50 border border-slate-200 rounded-2xl">لا توجد طلبات واردة حتى الآن. يمكنك إضافة طلب يدوي بالأعلى أو طلب من المنيو.</div>';
+        box.innerHTML = '<div class="text-sm text-slate-500 text-center py-6 bg-slate-50 border border-slate-200 rounded-2xl">لا توجد طلبات حتى الآن.</div>';
         return;
       }
 
       orders.forEach(function(o) {
         const card = document.createElement('div');
         card.className = 'border border-slate-200 rounded-2xl p-4 space-y-2.5 bg-slate-50';
-
-        const top = document.createElement('div');
-        top.className = 'flex flex-wrap items-center justify-between gap-2';
-        top.innerHTML = '<span class="font-black text-sm text-slate-900">' + o.id + ' • ' + (o.restaurantName || '') + '</span>' +
-          '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">' + o.status + '</span>';
-
-        const details = document.createElement('div');
-        details.className = 'text-xs text-slate-700 space-y-1';
-        details.innerHTML = '<div>العميل: <strong>' + o.name + '</strong> (' + o.phone + ')</div>' +
-          '<div>العنوان: ' + o.addr + '</div>' +
-          (o.itemsSummary ? '<div>الأصناف: ' + o.itemsSummary + '</div>' : '') +
-          '<div class="font-extrabold text-slate-900">الإجمالي: ' + o.total + ' جنيه</div>';
+        card.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<span class="font-black text-sm text-slate-900">' + o.id + ' • ' + o.restaurantName + ' (' + o.distanceKm + ' كم)</span>' +
+          '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">' + o.status + '</span>' +
+          '</div>' +
+          '<div class="text-xs text-slate-700 space-y-0.5">' +
+          '<div>العميل: <strong>' + o.customerName + '</strong> (' + o.customerPhone + ') • ' + o.customerAddress + '</div>' +
+          '<div>الأصناف: ' + o.itemsSummary + ' • <strong>الإجمالي: ' + o.total + ' جنيه</strong></div>' +
+          '</div>';
 
         const controls = document.createElement('div');
         controls.className = 'flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200';
 
         const statusSel = document.createElement('select');
         statusSel.className = 'bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold';
-        ['قيد المراجعة', 'جاري التحضير', 'خرج للتوصيل', 'تم التسليم'].forEach(function(st) {
+        ['تم استلام الطلب', 'جاري التحضير', 'خرج مع الطيار', 'تم التوصيل'].forEach(function(st) {
           const opt = document.createElement('option');
           opt.value = st;
           opt.textContent = st;
@@ -1115,35 +1339,35 @@
         });
         statusSel.addEventListener('change', function() {
           o.status = statusSel.value;
+          renderCustomerOrderTracker();
           renderAdminOrdersTab();
-          showToast('تم تحديث حالة الطلب ' + o.id);
+          showToast('تم تحديث حالة الأوردر إلى: ' + o.status);
         });
 
-        const assignDrvSel = document.createElement('select');
-        assignDrvSel.className = 'bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold';
-        assignDrvSel.innerHTML = '<option value="">تعيين طيار...</option>';
+        const drvAssign = document.createElement('select');
+        drvAssign.className = 'bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold';
+        drvAssign.innerHTML = '<option value="">تعيين طيار...</option>';
         drivers.forEach(function(d) {
           const opt = document.createElement('option');
           opt.value = d.id;
           opt.textContent = d.name;
           if (o.driverId === d.id) opt.selected = true;
-          assignDrvSel.appendChild(opt);
+          drvAssign.appendChild(opt);
         });
-        assignDrvSel.addEventListener('change', function() {
-          o.driverId = assignDrvSel.value;
+        drvAssign.addEventListener('change', function() {
+          o.driverId = drvAssign.value;
           const chosen = drivers.find(function(d) { return d.id === o.driverId; });
           if (chosen) {
             chosen.status = 'في توصيلة';
-            o.status = 'خرج للتوصيل';
+            o.status = 'خرج مع الطيار';
           }
+          renderCustomerOrderTracker();
           renderAdminOrdersTab();
-          showToast('تم تحديث الطيار للطلب ' + o.id);
+          showToast('تم تعيين الطيار وتحديث حالة الأوردر');
         });
 
         controls.appendChild(statusSel);
-        controls.appendChild(assignDrvSel);
-        card.appendChild(top);
-        card.appendChild(details);
+        controls.appendChild(drvAssign);
         card.appendChild(controls);
         box.appendChild(card);
       });
@@ -1157,28 +1381,25 @@
       const qty = Math.max(1, Number(document.getElementById('manualQty').value || 1));
       const driverId = document.getElementById('manualDriverSelect').value;
 
-      if (!name || !phone || !addr) {
-        showToast('أدخل اسم العميل ورقم الموبايل والعنوان');
-        return;
-      }
+      if (!name || !phone || !addr) { showToast('أدخل اسم العميل ورقم الموبايل والعنوان'); return; }
 
       const item = menuItems.find(function(m) { return m.id === itemId; }) || menuItems[0];
       const unitPrice = item ? Number(item.discountPrice || item.price || 100) : 100;
       const r = getActiveRestaurant();
-      const total = unitPrice * qty + Number(r.baseDeliveryFee || 20);
 
       const newOrder = {
         id: 'ORD-' + (orders.length + 101),
         restaurantId: r.id,
         restaurantName: r.name,
-        name: name,
-        phone: phone,
-        addr: addr,
-        mode: 'delivery',
+        distanceKm: calculatedNearest ? calculatedNearest.distanceKm : 2.0,
+        insideZone: true,
+        customerName: name,
+        customerPhone: phone,
+        customerAddress: addr,
         itemsSummary: (item ? item.name : 'صنف') + ' ×' + qty,
         driverId: driverId,
-        total: total,
-        status: driverId ? 'خرج للتوصيل' : 'قيد المراجعة'
+        total: unitPrice * qty + Number(r.baseDeliveryFee || 20),
+        status: driverId ? 'خرج مع الطيار' : 'تم استلام الطلب'
       };
       if (driverId) {
         const drv = drivers.find(function(d) { return d.id === driverId; });
@@ -1191,34 +1412,31 @@
       document.getElementById('manualCustAddr').value = '';
       document.getElementById('manualQty').value = '1';
 
+      renderCustomerOrderTracker();
       renderAdminOrdersTab();
       showToast('تم إضافة الطلب ' + newOrder.id);
     }
 
-    // Tab 3: Restaurants
+    // Tab 3: Restaurants & Branch GPS Coordinates
     function renderAdminRestaurantsTab() {
       const box = document.getElementById('adminRestaurantsList');
       box.innerHTML = '';
       restaurants.forEach(function(r) {
         const card = document.createElement('div');
-        card.className = 'border border-slate-200 rounded-2xl p-4 bg-white flex items-center justify-between gap-2';
-        card.innerHTML = '<div><div class="text-sm font-black text-slate-900">' + r.name + '</div>' +
-          '<div class="text-xs text-slate-500">' + r.address + ' • توصيل ' + r.baseDeliveryFee + ' ج</div></div>';
+        card.className = 'border border-slate-200 rounded-2xl p-4 bg-white space-y-2';
+        card.innerHTML = '<div class="font-black text-sm text-slate-900">' + r.name + '</div>' +
+          '<div class="text-xs text-slate-500">' + r.address + ' • توصيل ' + r.baseDeliveryFee + ' ج • زون ' + (r.zoneRadiusKm || 10) + ' كم</div>' +
+          '<div class="text-[11px] font-bold text-slate-700">الإحداثيات: ' + Number(r.lat).toFixed(4) + ', ' + Number(r.lng).toFixed(4) + '</div>';
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = r.id === activeRestaurantId
-          ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white'
-          : 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800';
-        btn.textContent = r.id === activeRestaurantId ? 'النشط حالياً' : 'تفعيل المطعم';
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white';
+        btn.textContent = 'تفعيل هذا الفرع';
         btn.addEventListener('click', function() {
+          calculatedNearest = null;
           activeRestaurantId = r.id;
-          selectedCategory = 'الكل';
-          syncRestaurantHeader();
-          renderCategoryPills();
-          renderMenu();
-          renderCartPanels();
-          renderAdminRestaurantsTab();
+          syncAllStorefront();
+          updateMapMarkers();
           showToast('تم التبديل إلى ' + r.name);
         });
         card.appendChild(btn);
@@ -1226,37 +1444,55 @@
       });
     }
 
+    function captureBranchGps() {
+      if (!navigator.geolocation) { showToast('المتصفح لا يدعم GPS'); return; }
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        document.getElementById('newRestLat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('newRestLng').value = pos.coords.longitude.toFixed(6);
+        showToast('تم التقاط إحداثيات الفرع');
+      }, function() {
+        showToast('تعذر التقاط موقع الفرع');
+      });
+    }
+
     function addRestaurant() {
       const name = (document.getElementById('newRestName').value || '').trim();
       const addr = (document.getElementById('newRestArea').value || '').trim();
       const fee = Number(document.getElementById('newRestFee').value || 20);
-      const phone = (document.getElementById('newRestPhone').value || '').trim();
-      if (!name || !addr) {
-        showToast('أدخل اسم المطعم والعنوان');
-        return;
-      }
+      const lat = Number(document.getElementById('newRestLat').value || 31.2);
+      const lng = Number(document.getElementById('newRestLng').value || 29.9);
+      const radius = Number(document.getElementById('newRestRadius').value || 8);
+
+      if (!name || !addr) { showToast('أدخل اسم الفرع والعنوان'); return; }
+
       const newR = {
         id: 'r_' + Date.now(),
         name: name,
         address: addr,
+        lat: lat,
+        lng: lng,
+        zoneRadiusKm: radius,
         baseDeliveryFee: fee,
-        pricePerKm: 3,
-        hubWhatsapp: phone
+        pricePerKm: 3
       };
       restaurants.push(newR);
+      calculatedNearest = null;
       activeRestaurantId = newR.id;
+
       document.getElementById('newRestName').value = '';
       document.getElementById('newRestArea').value = '';
       document.getElementById('newRestFee').value = '';
-      document.getElementById('newRestPhone').value = '';
-      syncRestaurantHeader();
-      renderCategoryPills();
-      renderMenu();
+      document.getElementById('newRestLat').value = '';
+      document.getElementById('newRestLng').value = '';
+      document.getElementById('newRestRadius').value = '';
+
+      updateMapMarkers();
+      syncAllStorefront();
       renderAdminRestaurantsTab();
-      showToast('تمت إضافة المطعم وتفعيله');
+      showToast('تمت إضافة الفرع باللوكيشن والزون');
     }
 
-    // Tab 4: Vendors & System Users
+    // Tab 4: Vendors & Granular Permissions
     function renderAdminVendorsUsersTab() {
       const vSelect = document.getElementById('newVendorRestSelect');
       vSelect.innerHTML = '';
@@ -1267,6 +1503,15 @@
         vSelect.appendChild(opt);
       });
 
+      const scopeSel = document.getElementById('newUserRestScope');
+      scopeSel.innerHTML = '<option value="ALL">نطاق: كل الفروع</option>';
+      restaurants.forEach(function(r) {
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = 'نطاق: ' + r.name;
+        scopeSel.appendChild(opt);
+      });
+
       const vList = document.getElementById('adminVendorsList');
       vList.innerHTML = '';
       vendors.forEach(function(v) {
@@ -1274,7 +1519,7 @@
         const div = document.createElement('div');
         div.className = 'bg-white border border-slate-200 rounded-xl p-3 text-xs';
         div.innerHTML = '<div class="font-extrabold text-slate-900">' + v.name + ' (' + v.phone + ')</div>' +
-          '<div class="text-slate-500 mt-0.5">المطعم: ' + (r ? r.name : 'غير محدد') + '</div>';
+          '<div class="text-slate-500">الفرع: ' + (r ? r.name : 'غير محدد') + '</div>';
         vList.appendChild(div);
       });
 
@@ -1282,9 +1527,41 @@
       uList.innerHTML = '';
       systemUsers.forEach(function(u) {
         const div = document.createElement('div');
-        div.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs';
-        div.innerHTML = '<div class="font-extrabold text-slate-900">' + u.fullName + ' • <span class="text-rose-600">' + u.role + '</span></div>' +
-          '<div class="text-slate-600 mt-0.5">اليوزر: <strong>' + u.username + '</strong> | الباسورد: <strong>' + u.password + '</strong></div>';
+        div.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2';
+
+        const header = document.createElement('div');
+        header.className = 'flex flex-wrap items-center justify-between gap-2 text-xs';
+        header.innerHTML = '<div><strong class="text-slate-900">' + u.fullName + '</strong> (@' + u.username + ' / ' + u.password + ') • ' +
+          '<span class="text-rose-600 font-bold">' + (u.restaurantScope === 'ALL' ? 'كل الفروع' : (restaurants.find(function(r) { return r.id === u.restaurantScope; }) || {}).name || u.restaurantScope) + '</span></div>';
+        div.appendChild(header);
+
+        const permChips = document.createElement('div');
+        permChips.className = 'flex flex-wrap gap-2 text-[11px]';
+        ALL_PERMS.forEach(function(pKey) {
+          const active = u.permissions.indexOf(pKey) !== -1;
+          const chipBtn = document.createElement('button');
+          chipBtn.type = 'button';
+          chipBtn.className = active
+            ? 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold'
+            : 'px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-500 font-bold';
+          chipBtn.textContent = (active ? '✓ ' : '+ ') + PERM_LABELS[pKey];
+          chipBtn.addEventListener('click', function() {
+            if (u.username === 'admin' && pKey === 'vendors') {
+              showToast('لا يمكن سحب صلاحية إدارة الصلاحيات من الأدمن الرئيسي');
+              return;
+            }
+            if (active) {
+              u.permissions = u.permissions.filter(function(x) { return x !== pKey; });
+            } else {
+              u.permissions.push(pKey);
+            }
+            renderAdminVendorsUsersTab();
+            showToast('تم تحديث صلاحيات ' + u.username);
+          });
+          permChips.appendChild(chipBtn);
+        });
+
+        div.appendChild(permChips);
         uList.appendChild(div);
       });
     }
@@ -1293,10 +1570,7 @@
       const name = (document.getElementById('newVendorName').value || '').trim();
       const phone = (document.getElementById('newVendorPhone').value || '').trim();
       const restaurantId = document.getElementById('newVendorRestSelect').value;
-      if (!name || !phone) {
-        showToast('أدخل اسم البائع ورقم الموبايل');
-        return;
-      }
+      if (!name || !phone) { showToast('أدخل اسم البائع ورقم الموبايل'); return; }
       vendors.push({ id: 'v_' + Date.now(), name: name, phone: phone, restaurantId: restaurantId });
       document.getElementById('newVendorName').value = '';
       document.getElementById('newVendorPhone').value = '';
@@ -1308,17 +1582,26 @@
       const fullName = (document.getElementById('newUserFullName').value || '').trim();
       const username = (document.getElementById('newUserLogin').value || '').trim();
       const password = (document.getElementById('newUserPass').value || '').trim();
-      const role = document.getElementById('newUserRole').value;
-      if (!fullName || !username || !password) {
-        showToast('أدخل الاسم واليوزر والباسورد');
-        return;
-      }
-      systemUsers.push({ id: 'u_' + Date.now(), fullName: fullName, username: username, password: password, role: role });
+      const scope = document.getElementById('newUserRestScope').value;
+      const selectedPerms = Array.from(document.querySelectorAll('.perm-checkbox:checked')).map(function(cb) { return cb.value; });
+
+      if (!fullName || !username || !password) { showToast('أدخل الاسم واليوزر والباسورد'); return; }
+      if (!selectedPerms.length) { showToast('اختر صلاحية واحدة على الأقل'); return; }
+
+      systemUsers.push({
+        id: 'u_' + Date.now(),
+        fullName: fullName,
+        username: username,
+        password: password,
+        restaurantScope: scope,
+        permissions: selectedPerms
+      });
+
       document.getElementById('newUserFullName').value = '';
       document.getElementById('newUserLogin').value = '';
       document.getElementById('newUserPass').value = '';
       renderAdminVendorsUsersTab();
-      showToast('تم إنشاء مستخدم جديد: ' + username);
+      showToast('تم إنشاء المستخدم ' + username);
     }
 
     // Tab 5: Drivers
@@ -1328,30 +1611,22 @@
       drivers.forEach(function(d) {
         const card = document.createElement('div');
         card.className = 'bg-white border border-slate-200 rounded-2xl p-4 space-y-2';
-
-        const statusBadgeClass = d.status === 'متاح'
-          ? 'bg-emerald-100 text-emerald-800'
-          : (d.status === 'في توصيلة' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700');
-
-        card.innerHTML = '<div class="flex items-center justify-between gap-2">' +
-          '<div class="font-black text-sm text-slate-900">' + d.name + '</div>' +
-          '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ' + statusBadgeClass + '">' + d.status + '</span>' +
-          '</div>' +
-          '<div class="text-xs text-slate-600">موبايل: ' + d.phone + ' • ' + (d.vehicle || 'موتوسيكل') + '</div>';
+        card.innerHTML = '<div class="flex items-center justify-between"><span class="font-black text-sm">' + d.name + '</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800">' + d.status + '</span></div>' +
+          '<div class="text-xs text-slate-600">' + d.phone + ' • ' + d.vehicle + '</div>';
 
         const sel = document.createElement('select');
         sel.className = 'w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold';
         ['متاح', 'في توصيلة', 'غير متصل'].forEach(function(st) {
           const opt = document.createElement('option');
           opt.value = st;
-          opt.textContent = 'حالة الطيار: ' + st;
+          opt.textContent = st;
           if (d.status === st) opt.selected = true;
           sel.appendChild(opt);
         });
         sel.addEventListener('change', function() {
           d.status = sel.value;
+          renderCustomerOrderTracker();
           renderAdminDriversTab();
-          showToast('تم تحديث حالة ' + d.name);
         });
         card.appendChild(sel);
         box.appendChild(card);
@@ -1362,30 +1637,27 @@
       const name = (document.getElementById('newDriverName').value || '').trim();
       const phone = (document.getElementById('newDriverPhone').value || '').trim();
       const vehicle = (document.getElementById('newDriverVehicle').value || '').trim() || 'موتوسيكل';
-      if (!name || !phone) {
-        showToast('أدخل اسم الطيار ورقم الموبايل');
-        return;
-      }
+      if (!name || !phone) { showToast('أدخل اسم الطيار ورقم الموبايل'); return; }
       drivers.push({ id: 'd_' + Date.now(), name: name, phone: phone, vehicle: vehicle, status: 'متاح' });
       document.getElementById('newDriverName').value = '';
       document.getElementById('newDriverPhone').value = '';
       document.getElementById('newDriverVehicle').value = '';
       renderAdminDriversTab();
-      showToast('تمت إضافة الطيار ' + name);
+      showToast('تمت إضافة الطيار');
     }
 
     // Tab 6: Reports
     function renderReportsTab() {
       const totalOrders = orders.length;
-      const totalRevenue = orders.reduce(function(sum, o) { return sum + Number(o.total || 0); }, 0);
-      const activeCatsCount = categories.filter(function(c) { return c.active; }).length;
-      const availableDriversCount = drivers.filter(function(d) { return d.status === 'متاح'; }).length;
+      const totalRevenue = orders.reduce(function(s, o) { return s + Number(o.total || 0); }, 0);
+      const activeCats = categories.filter(function(c) { return c.active; }).length;
+      const availDrivers = drivers.filter(function(d) { return d.status === 'متاح'; }).length;
 
       document.getElementById('reportsSummaryCards').innerHTML =
-        '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4"><div class="text-xs text-slate-500">إجمالي الطلبات</div><div class="text-xl font-black text-slate-900 mt-1">' + totalOrders + '</div></div>' +
-        '<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4"><div class="text-xs text-emerald-700">إجمالي المبيعات</div><div class="text-xl font-black text-emerald-950 mt-1">' + totalRevenue + ' ج</div></div>' +
-        '<div class="bg-blue-50 border border-blue-200 rounded-2xl p-4"><div class="text-xs text-blue-700">الأقسام المفعلة</div><div class="text-xl font-black text-blue-950 mt-1">' + activeCatsCount + ' / ' + categories.length + '</div></div>' +
-        '<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4"><div class="text-xs text-amber-700">الطيارون المتاحون</div><div class="text-xl font-black text-amber-950 mt-1">' + availableDriversCount + ' / ' + drivers.length + '</div></div>';
+        '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4"><div class="text-xs text-slate-500">إجمالي الطلبات</div><div class="text-xl font-black mt-1">' + totalOrders + '</div></div>' +
+        '<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4"><div class="text-xs text-emerald-700">إجمالي المبيعات</div><div class="text-xl font-black mt-1">' + totalRevenue + ' ج</div></div>' +
+        '<div class="bg-blue-50 border border-blue-200 rounded-2xl p-4"><div class="text-xs text-blue-700">الأقسام المفعلة</div><div class="text-xl font-black mt-1">' + activeCats + ' / ' + categories.length + '</div></div>' +
+        '<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4"><div class="text-xs text-amber-700">الطيارون المتاحون</div><div class="text-xl font-black mt-1">' + availDrivers + ' / ' + drivers.length + '</div></div>';
 
       const breakdown = document.getElementById('reportsBreakdownList');
       breakdown.innerHTML = '';
@@ -1393,29 +1665,22 @@
         const rOrders = orders.filter(function(o) { return o.restaurantId === r.id; });
         const rSales = rOrders.reduce(function(s, o) { return s + Number(o.total || 0); }, 0);
         const row = document.createElement('div');
-        row.className = 'bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between';
-        row.innerHTML = '<span class="font-extrabold text-slate-900">' + r.name + '</span>' +
-          '<span class="font-bold text-slate-700">الطلبات: ' + rOrders.length + ' • المبيعات: ' + rSales + ' جنيه</span>';
+        row.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between';
+        row.innerHTML = '<span class="font-extrabold">' + r.name + '</span><span>الطلبات: ' + rOrders.length + ' • المبيعات: ' + rSales + ' جنيه</span>';
         breakdown.appendChild(row);
       });
     }
 
-    // Tab 7: Delivery Settings
-    function saveDeliveryConfig() {
-      const r = getActiveRestaurant();
-      r.name = (document.getElementById('cfgRestName').value || '').trim() || r.name;
-      r.hubWhatsapp = (document.getElementById('cfgHubPhone').value || '').trim();
-      r.baseDeliveryFee = Number(document.getElementById('cfgBaseDelivery').value || 20);
-      r.pricePerKm = Number(document.getElementById('cfgKmDelivery').value || 3);
-      syncRestaurantHeader();
-      renderCartPanels();
-      showToast('تم حفظ إعدادات المطعم والتوصيل');
-    }
-
-    // Event Bindings
+    // Event Listeners
     document.getElementById('searchInput').addEventListener('input', renderMenu);
     document.getElementById('modeDeliveryBtn').addEventListener('click', function() { setOrderMode('delivery'); });
     document.getElementById('modePickupBtn').addEventListener('click', function() { setOrderMode('pickup'); });
+    document.getElementById('refreshLocBtn').addEventListener('click', function() { requestCustomerGPS(); });
+    document.getElementById('customerLoginTopBtn').addEventListener('click', openCustomerAuthModal);
+    document.getElementById('closeCustomerAuthBtn').addEventListener('click', closeCustomerAuthModal);
+    document.getElementById('regCaptureLocBtn').addEventListener('click', function() { requestCustomerGPS(); });
+    document.getElementById('saveCustomerProfileBtn').addEventListener('click', saveCustomerProfile);
+
     document.getElementById('topAdminBtn').addEventListener('click', openAdminAccess);
     document.getElementById('mobileAdminBtn').addEventListener('click', openAdminAccess);
     document.getElementById('footerAdminLink').addEventListener('click', function(e) { e.preventDefault(); openAdminAccess(); });
@@ -1423,29 +1688,26 @@
     document.getElementById('submitLoginBtn').addEventListener('click', attemptLogin);
     document.getElementById('logoutAdminBtn').addEventListener('click', logoutAdmin);
     document.getElementById('closeOwnerBtn').addEventListener('click', closeOwnerPanel);
+
     document.getElementById('topCartBtn').addEventListener('click', openCartDrawer);
     document.getElementById('mobileCartBtn').addEventListener('click', openCartDrawer);
     document.getElementById('closeCartBtn').addEventListener('click', closeCartDrawer);
 
     document.querySelectorAll('.admin-tab-btn').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        switchOwnerTab(btn.getAttribute('data-tab'));
-      });
+      btn.addEventListener('click', function() { switchOwnerTab(btn.getAttribute('data-tab')); });
     });
 
     document.getElementById('addCategoryBtn').addEventListener('click', addQuickCategory);
     document.getElementById('saveMenuItemBtn').addEventListener('click', createMenuItem);
     document.getElementById('createManualOrderBtn').addEventListener('click', createManualOrder);
+    document.getElementById('useCurrentGpsForBranchBtn').addEventListener('click', captureBranchGps);
     document.getElementById('addRestaurantBtn').addEventListener('click', addRestaurant);
     document.getElementById('addVendorBtn').addEventListener('click', addVendor);
     document.getElementById('addSystemUserBtn').addEventListener('click', addSystemUser);
     document.getElementById('addDriverBtn').addEventListener('click', addDriver);
-    document.getElementById('saveDeliveryBtn').addEventListener('click', saveDeliveryConfig);
 
-    syncRestaurantHeader();
-    renderCategoryPills();
-    renderMenu();
-    renderCartPanels();
+    initMap();
+    syncAllStorefront();
   </script>
 </body>
 </html>
