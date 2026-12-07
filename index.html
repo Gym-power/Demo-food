@@ -49,7 +49,7 @@
     </div>
   </header>
 
-  <section class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
+  <section id="homeTopHeroSection" class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
     <!-- 1. Editable Top Ad Banner -->
     <div id="promoBannerCard" class="relative rounded-3xl overflow-hidden bg-slate-900 text-white shadow-md border border-slate-200">
       <div class="grid md:grid-cols-12 items-center">
@@ -59,7 +59,7 @@
           <p id="bannerSubText" class="text-xs sm:text-sm text-slate-300">اختر نوع المطعم، فعّل موقعك لتحديد العنوان والزون، وتابع الأوردر على الخريطة عند التوصيل.</p>
           <div class="pt-1 flex flex-wrap items-center gap-2">
             <button type="button" id="bannerCtaBtn" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">استعرض الأعلى تقييماً</button>
-            <button type="button" id="quickEditBannerBtn" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">تعديل البانر</button>
+            <button type="button" id="quickEditBannerBtn" class="hidden px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">تعديل البانر</button>
           </div>
         </div>
         <div class="md:col-span-5 h-44 sm:h-52 bg-slate-800">
@@ -1042,27 +1042,34 @@
       if (restId) selectedRestaurantId = restId;
       const r = getSelectedRestaurant();
       selectedMenuCategory = 'الكل';
+      if (document.getElementById('detailMenuSearchInput')) {
+        document.getElementById('detailMenuSearchInput').value = '';
+      }
       const enabled = r.enabledPayments || ['cod'];
       if (enabled.indexOf(selectedPaymentMethod) === -1) {
         selectedPaymentMethod = enabled[0];
       }
       isRestaurantDetailOpen = true;
+      const heroSec = document.getElementById('homeTopHeroSection');
+      if (heroSec) heroSec.classList.add('hidden');
       document.getElementById('homeFeedContainer').classList.add('hidden');
       document.getElementById('restaurantDetailPage').classList.remove('hidden');
       renderStackedRestaurants();
       renderRestaurantDetailPage();
       renderCartPanels();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function closeRestaurantDetailPage() {
       isRestaurantDetailOpen = false;
       document.getElementById('restaurantDetailPage').classList.add('hidden');
+      const heroSec = document.getElementById('homeTopHeroSection');
+      if (heroSec) heroSec.classList.remove('hidden');
       document.getElementById('homeFeedContainer').classList.remove('hidden');
       renderStackedRestaurants();
       renderSelectedRestaurantMenu();
       renderCartPanels();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function renderRestaurantDetailPage() {
@@ -1324,6 +1331,14 @@
       const img = document.getElementById('bannerImageEl');
       img.src = bannerConfig.image || FALLBACK_IMG;
       img.onerror = function() { this.src = FALLBACK_IMG; };
+      const editBtn = document.getElementById('quickEditBannerBtn');
+      if (editBtn) {
+        if (currentUser && userHasPerm('banner')) {
+          editBtn.classList.remove('hidden');
+        } else {
+          editBtn.classList.add('hidden');
+        }
+      }
     }
 
     // Cuisine Types Render
@@ -1344,6 +1359,8 @@
           if (isRestaurantDetailOpen) {
             isRestaurantDetailOpen = false;
             document.getElementById('restaurantDetailPage').classList.add('hidden');
+            const heroSec = document.getElementById('homeTopHeroSection');
+            if (heroSec) heroSec.classList.remove('hidden');
             document.getElementById('homeFeedContainer').classList.remove('hidden');
           }
           renderCuisineTypes();
@@ -1427,9 +1444,10 @@
           (distKm !== null ? '<span class="text-emerald-700 font-extrabold">• ' + distKm + ' كم</span>' : '');
 
         const promoRow = document.createElement('div');
-        promoRow.className = 'flex items-center gap-2 text-[11px]';
+        promoRow.className = 'flex items-center gap-2 flex-wrap text-[11px] pt-0.5';
         promoRow.innerHTML = '<span class="text-slate-500">' + r.area + '</span>' +
-          (r.promoBadge ? '<span class="bg-lime-100 text-lime-900 font-extrabold px-2 py-0.5 rounded-md">' + r.promoBadge + '</span>' : '');
+          (r.promoBadge ? '<span class="bg-lime-100 text-lime-900 font-extrabold px-2 py-0.5 rounded-md">' + r.promoBadge + '</span>' : '') +
+          '<span class="text-orange-600 font-black">عرض المنيو والأصناف ←</span>';
 
         left.appendChild(titleRow);
         left.appendChild(ratingRow);
@@ -1767,6 +1785,9 @@
       orders.unshift(newOrder);
       cart = [];
       closeCartDrawer();
+      if (isRestaurantDetailOpen) {
+        closeRestaurantDetailPage();
+      }
       renderCartPanels();
       renderPastOrders();
       renderOrderTrackerAndMap();
@@ -1935,6 +1956,7 @@
         return;
       }
       currentUser = found;
+      renderBanner();
       closeAdminLogin();
       openOwnerPanel();
       showToast('مرحباً ' + found.fullName);
@@ -1942,6 +1964,7 @@
 
     function logoutAdmin() {
       currentUser = null;
+      renderBanner();
       closeOwnerPanel();
       showToast('تم تسجيل الخروج');
     }
@@ -2069,6 +2092,7 @@
       r.walletNumber = (document.getElementById('restWalletNumberInput').value || '').trim();
       r.paymentNote = (document.getElementById('restPaymentNoteInput').value || '').trim();
       renderSelectedRestaurantMenu();
+      renderRestaurantDetailPage();
       renderCartPanels();
       showToast('تم حفظ طرق الدفع الإلكترونية لحساب ' + r.name);
     }
@@ -2089,6 +2113,7 @@
         del.addEventListener('click', function() {
           menuItems = menuItems.filter(function(x) { return x.id !== item.id; });
           renderSelectedRestaurantMenu();
+          renderRestaurantDetailPage();
           renderAdminMenuTab();
           renderPastOrders();
         });
@@ -2117,6 +2142,7 @@
       document.getElementById('newItemPrice').value = '';
       document.getElementById('newItemDiscount').value = '';
       renderSelectedRestaurantMenu();
+      renderRestaurantDetailPage();
       renderAdminMenuTab();
       renderPastOrders();
       showToast('تمت إضافة الصنف');
@@ -2362,8 +2388,9 @@
       document.getElementById('restaurantsStackedList').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     document.getElementById('quickEditBannerBtn').addEventListener('click', function() {
-      if (!currentUser) {
-        currentUser = systemUsers[0];
+      if (!currentUser || !userHasPerm('banner')) {
+        openAdminAccess();
+        return;
       }
       openOwnerPanel();
       switchOwnerTab('banner');
