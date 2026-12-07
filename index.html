@@ -140,6 +140,7 @@
     </div>
   </section>
 
+  <div id="homeFeedContainer">
   <!-- 3. Main Content: Restaurants Stacked List (Talabat Style) + Selected Restaurant Menu + Past Orders + Cart -->
   <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 grid lg:grid-cols-12 gap-6">
     <div class="lg:col-span-8 space-y-5 min-w-0">
@@ -197,6 +198,96 @@
       <div id="desktopCartPanel" class="bg-white border border-slate-200 rounded-3xl p-5 sticky top-20 space-y-4"></div>
     </aside>
   </main>
+
+
+  </div>
+
+  <!-- Independent Restaurant Detail Page (Opens when clicking a restaurant) -->
+  <section id="restaurantDetailPage" class="hidden max-w-7xl mx-auto px-3 sm:px-6 pt-4 space-y-5">
+    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5 shadow-2xs">
+      <button type="button" id="backToRestaurantsBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-black">
+        <span>←</span>
+        <span>العودة إلى قائمة المطاعم</span>
+      </button>
+      <input id="detailMenuSearchInput" type="search" placeholder="ابحث داخل أصناف هذا المطعم..." class="w-full sm:w-72 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm" />
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-8 space-y-5 min-w-0">
+        <!-- Top: Restaurant Details Card -->
+        <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+          <div class="relative h-44 sm:h-56 bg-slate-800">
+            <img id="detailCoverImg" src="" alt="" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
+            <div class="absolute top-3 right-3 flex items-center gap-2">
+              <span id="detailCuisineBadge" class="px-3 py-1 rounded-full bg-orange-600 text-white text-xs font-black"></span>
+              <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black">مفتوح</span>
+            </div>
+          </div>
+          <div class="p-4 sm:p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3 -mt-12 sm:-mt-14 relative z-10">
+              <div class="flex items-end gap-3 min-w-0">
+                <img id="detailLogoImg" src="" alt="" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-4 border-white shadow-md bg-white shrink-0" />
+                <div class="min-w-0 pt-10 sm:pt-12">
+                  <h1 id="detailRestName" class="text-lg sm:text-2xl font-black text-slate-900 truncate"></h1>
+                  <p id="detailRestArea" class="text-xs sm:text-sm text-slate-500 font-bold truncate"></p>
+                </div>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-2xl px-3 py-2 text-center shrink-0 mt-10 sm:mt-12">
+                <div class="text-sm sm:text-base font-black text-amber-600">★ <span id="detailRestRating"></span></div>
+                <div id="detailRestRatingCount" class="text-[11px] font-bold text-amber-900"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+              <div>
+                <div class="text-[11px] text-slate-500 font-bold">مدة التوصيل</div>
+                <div id="detailRestEta" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5"></div>
+              </div>
+              <div class="border-x border-slate-200">
+                <div class="text-[11px] text-slate-500 font-bold">رسوم التوصيل</div>
+                <div id="detailRestFee" class="text-xs sm:text-sm font-black text-orange-600 mt-0.5"></div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-500 font-bold">نطاق التوصيل</div>
+                <div id="detailRestZone" class="text-xs sm:text-sm font-black text-emerald-700 mt-0.5"></div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-xs font-extrabold text-slate-700">وسائل الدفع المتاحة:</div>
+              <div id="detailRestPayments" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle: Offers Section -->
+        <div class="bg-gradient-to-l from-orange-50 via-amber-50 to-white border border-orange-200 rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm sm:text-base font-black text-slate-900">عروض وخصومات المطعم</h2>
+            <span class="text-[11px] font-extrabold bg-orange-600 text-white px-2.5 py-0.5 rounded-full">عروض حصرية</span>
+          </div>
+          <div id="detailRestOffersList" class="grid sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Bottom: Menu Items Section -->
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-slate-900">أصناف المطعم</h2>
+              <p class="text-xs text-slate-500">أضف الأصناف مباشرة إلى السلة</p>
+            </div>
+            <div id="detailMenuCategoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+          </div>
+          <div id="detailMenuGrid" class="grid sm:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+
+      <aside class="hidden lg:block lg:col-span-4 min-w-0">
+        <div id="detailDesktopCartPanel" class="bg-white border border-slate-200 rounded-3xl p-5 sticky top-20 space-y-4"></div>
+      </aside>
+    </div>
+  </section>
 
   <!-- Mobile Bottom Bar -->
   <div class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 p-3 z-30">
@@ -654,6 +745,42 @@
         paymentNote: 'دفع إلكتروني سريع'
       },
       {
+        id: 'r6',
+        name: 'سماش هاوس برجر',
+        cuisine: 'برجر',
+        area: 'سموحة - الإسكندرية',
+        lat: 31.213,
+        lng: 29.951,
+        zoneRadiusKm: 10,
+        baseDeliveryFee: 22,
+        deliveryEta: '25-35 دقيقة',
+        promoBadge: 'خصم 20% على الدابل',
+        image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=75',
+        ratingSum: 384,
+        ratingCount: 80,
+        enabledPayments: ['card', 'vodafone_cash', 'instapay', 'cod'],
+        walletNumber: '01022233344',
+        paymentNote: 'دفع أونلاين أو كاش'
+      },
+      {
+        id: 'r7',
+        name: 'فاير جريل برجر',
+        cuisine: 'برجر',
+        area: 'العجمي الهانوفيل - الإسكندرية',
+        lat: 31.147,
+        lng: 29.808,
+        zoneRadiusKm: 11,
+        baseDeliveryFee: 24,
+        deliveryEta: '30-45 دقيقة',
+        promoBadge: 'كومبو برجر + بطاطس',
+        image: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?auto=format&fit=crop&w=600&q=75',
+        ratingSum: 266,
+        ratingCount: 58,
+        enabledPayments: ['instapay', 'cod'],
+        walletNumber: 'firegrill@instapay',
+        paymentNote: 'إنستا باي أو كاش'
+      },
+      {
         id: 'r4',
         name: 'لافا تشيكن كرسبي',
         cuisine: 'فراخ مقرمشة',
@@ -700,6 +827,8 @@
       { id: 'm2', restaurantId: 'r1', category: 'مشويات', name: 'نص فرخة مشوية على الفحم', description: 'تتبيلة شرقية مع سلطة طحينة وخبز', image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=75', price: 210, discountPrice: 175 },
       { id: 'm3', restaurantId: 'r2', category: 'سي فود', name: 'صينية جمبري وسي فود بالصوص', description: 'جمبري، كاليماري، فيليه مع أرز صيادية', image: 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=700&q=75', price: 320, discountPrice: 260 },
       { id: 'm4', restaurantId: 'r3', category: 'برجر', name: 'دابل سماش برجر شيدر', description: 'قطعتان لحم بقري طازج + صوص بومبا الخاص', image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=75', price: 185, discountPrice: 159 },
+      { id: 'm7', restaurantId: 'r6', category: 'برجر', name: 'سماش هاوس دابل برجر', description: 'شريحتان لحم بقري + جبنة شيدر + صوص مدخن', image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=700&q=75', price: 175, discountPrice: 140 },
+      { id: 'm8', restaurantId: 'r7', category: 'برجر', name: 'فاير جريل بيف برجر', description: 'برجر مشوي على اللهب مع بصل مكرمل وبطاطس', image: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?auto=format&fit=crop&w=700&q=75', price: 165, discountPrice: null },
       { id: 'm5', restaurantId: 'r4', category: 'فراخ مقرمشة', name: 'بوكس 8 قطع تشيكن مقرمش', description: 'مقرمش من الخارج وطري من الداخل مع كولسلو', image: 'https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?auto=format&fit=crop&w=700&q=75', price: 230, discountPrice: 189 },
       { id: 'm6', restaurantId: 'r5', category: 'حلويات', name: 'كنافة نوتيلا وبندق فاخر', description: 'تقدم ساخنة مع كريمة وشوكولاتة', image: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=700&q=75', price: 140, discountPrice: null }
     ];
@@ -859,7 +988,156 @@
             document.getElementById('regCustAreaLabel').value = customerProfile.areaLabel;
           }
           document.getElementById('regLocStatusText').textContent = 'تم تفعيل اللوكيشن بنجاح ✓';
-          updateTopLocationHeader();
+          let isRestaurantDetailOpen = false;
+
+    function openRestaurantDetailPage(restId) {
+      if (restId) selectedRestaurantId = restId;
+      const r = getSelectedRestaurant();
+      selectedMenuCategory = 'الكل';
+      const enabled = r.enabledPayments || ['cod'];
+      if (enabled.indexOf(selectedPaymentMethod) === -1) {
+        selectedPaymentMethod = enabled[0];
+      }
+      isRestaurantDetailOpen = true;
+      document.getElementById('homeFeedContainer').classList.add('hidden');
+      document.getElementById('restaurantDetailPage').classList.remove('hidden');
+      renderStackedRestaurants();
+      renderRestaurantDetailPage();
+      renderCartPanels();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeRestaurantDetailPage() {
+      isRestaurantDetailOpen = false;
+      document.getElementById('restaurantDetailPage').classList.add('hidden');
+      document.getElementById('homeFeedContainer').classList.remove('hidden');
+      renderStackedRestaurants();
+      renderSelectedRestaurantMenu();
+      renderCartPanels();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderRestaurantDetailPage() {
+      if (!isRestaurantDetailOpen) return;
+      const r = getSelectedRestaurant();
+      const restItems = menuItems.filter(function(m) { return m.restaurantId === r.id; });
+      const searchQ = ((document.getElementById('detailMenuSearchInput') && document.getElementById('detailMenuSearchInput').value) || '').trim().toLowerCase();
+
+      document.getElementById('detailCoverImg').src = r.image || FALLBACK_IMG;
+      document.getElementById('detailCoverImg').onerror = function() { this.src = FALLBACK_IMG; };
+      document.getElementById('detailLogoImg').src = r.image || FALLBACK_IMG;
+      document.getElementById('detailLogoImg').onerror = function() { this.src = FALLBACK_IMG; };
+      document.getElementById('detailCuisineBadge').textContent = r.cuisine;
+      document.getElementById('detailRestName').textContent = r.name;
+      document.getElementById('detailRestArea').textContent = r.area;
+      document.getElementById('detailRestRating').textContent = getAvgRating(r);
+      document.getElementById('detailRestRatingCount').textContent = (r.ratingCount || 0) + ' تقييم';
+      document.getElementById('detailRestEta').textContent = r.deliveryEta || '35-50 دقيقة';
+      document.getElementById('detailRestFee').textContent = (r.baseDeliveryFee || 0) + ' جنيه';
+      document.getElementById('detailRestZone').textContent = 'حتى ' + (r.zoneRadiusKm || 10) + ' كم';
+
+      const payBox = document.getElementById('detailRestPayments');
+      payBox.innerHTML = '';
+      (r.enabledPayments || ['cod']).forEach(function(pId) {
+        const b = document.createElement('span');
+        b.className = 'text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full';
+        b.textContent = '✓ ' + getPaymentLabel(pId);
+        payBox.appendChild(b);
+      });
+
+      const offersList = document.getElementById('detailRestOffersList');
+      offersList.innerHTML = '';
+      const discountedItems = restItems.filter(function(item) {
+        return item.discountPrice && Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.price);
+      });
+
+      if (r.promoBadge) {
+        const promoCard = document.createElement('div');
+        promoCard.className = 'bg-white border border-orange-200 rounded-2xl p-3.5 flex items-center justify-between gap-2';
+        promoCard.innerHTML = '<div><div class="text-xs font-black text-orange-700">عرض المطعم</div><div class="text-sm font-extrabold text-slate-900 mt-0.5">' + r.promoBadge + '</div></div><span class="text-xl">🔥</span>';
+        offersList.appendChild(promoCard);
+      }
+
+      discountedItems.forEach(function(dItem) {
+        const pct = Math.round(((Number(dItem.price) - Number(dItem.discountPrice)) / Number(dItem.price)) * 100);
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-orange-200 rounded-2xl p-3.5 flex items-center justify-between gap-2';
+        card.innerHTML =
+          '<div class="min-w-0"><div class="text-xs font-black text-slate-900 truncate">' + dItem.name + '</div><div class="text-xs text-slate-500"><span class="line-through">' + dItem.price + ' ج</span> • <strong class="text-orange-600">' + dItem.discountPrice + ' ج</strong></div></div>' +
+          '<button type="button" data-add-detail-offer="' + dItem.id + '" class="detail-offer-add-btn px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold shrink-0">خصم ' + pct + '% +</button>';
+        offersList.appendChild(card);
+      });
+
+      if (!r.promoBadge && !discountedItems.length) {
+        offersList.innerHTML = '<div class="sm:col-span-2 text-xs text-slate-500 bg-white border border-orange-100 rounded-2xl p-3 text-center">لا توجد عروض إضافية حالياً.</div>';
+      }
+
+      document.querySelectorAll('.detail-offer-add-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { addToCart(btn.getAttribute('data-add-detail-offer')); });
+      });
+
+      const cats = ['الكل'].concat(Array.from(new Set(restItems.map(function(m) { return m.category; }))));
+      const pillsBox = document.getElementById('detailMenuCategoryPills');
+      pillsBox.innerHTML = '';
+      cats.forEach(function(cat) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = cat;
+        b.className = selectedMenuCategory === cat
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-white whitespace-nowrap'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap';
+        b.addEventListener('click', function() {
+          selectedMenuCategory = cat;
+          renderRestaurantDetailPage();
+        });
+        pillsBox.appendChild(b);
+      });
+
+      const shown = restItems.filter(function(m) {
+        const matchCat = selectedMenuCategory === 'الكل' || m.category === selectedMenuCategory;
+        const matchQ = !searchQ || (m.name || '').toLowerCase().indexOf(searchQ) !== -1 || (m.description || '').toLowerCase().indexOf(searchQ) !== -1;
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('detailMenuGrid');
+      grid.innerHTML = '';
+      if (!shown.length) {
+        grid.innerHTML = '<div class="sm:col-span-2 text-center py-8 text-xs text-slate-500 bg-slate-50 rounded-2xl">لا توجد أصناف مطابقة.</div>';
+        return;
+      }
+
+      shown.forEach(function(item) {
+        const hasDisc = item.discountPrice && Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.price);
+        const price = hasDisc ? Number(item.discountPrice) : Number(item.price || 0);
+        const art = document.createElement('article');
+        art.className = 'border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/40 flex flex-col justify-between hover:border-orange-300 transition';
+        art.innerHTML =
+          '<div class="h-40 bg-slate-100 relative">' +
+            '<img src="' + (item.image || FALLBACK_IMG) + '" alt="' + item.name + '" class="w-full h-full object-cover" onerror="this.src='' + FALLBACK_IMG + ''" />' +
+            '<span class="absolute top-2 right-2 bg-slate-900/80 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">' + item.category + '</span>' +
+            (hasDisc ? '<span class="absolute top-2 left-2 bg-orange-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full">عرض</span>' : '') +
+          '</div>' +
+          '<div class="p-3.5 space-y-2">' +
+            '<div class="font-extrabold text-sm text-slate-900">' + item.name + '</div>' +
+            '<div class="text-xs text-slate-500">' + (item.description || '') + '</div>' +
+            '<div class="flex items-center justify-between pt-2 border-t border-slate-200/70">' +
+              '<div><span class="font-black text-sm text-slate-900">' + price + ' ج</span>' + (hasDisc ? '<span class="text-xs line-through text-slate-400 mr-1">' + item.price + ' ج</span>' : '') + '</div>' +
+              '<button type="button" data-add-detail-item="' + item.id + '" class="detail-add-cart-btn px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">أضف للسلة +</button>' +
+            '</div>' +
+          '</div>';
+        grid.appendChild(art);
+      });
+
+      document.querySelectorAll('.detail-add-cart-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { addToCart(btn.getAttribute('data-add-detail-item')); });
+      });
+    }
+
+    document.getElementById('backToRestaurantsBtn').addEventListener('click', closeRestaurantDetailPage);
+    document.getElementById('detailMenuSearchInput').addEventListener('input', renderRestaurantDetailPage);
+
+
+    updateTopLocationHeader();
           renderStackedRestaurants();
           renderTrackingMapIfActive();
           showToast('تم تفعيل اللوكيشن وتحديث المسافات');
@@ -902,7 +1180,156 @@
       errBox.classList.add('hidden');
 
       closeCustomerModal();
-      updateTopLocationHeader();
+      let isRestaurantDetailOpen = false;
+
+    function openRestaurantDetailPage(restId) {
+      if (restId) selectedRestaurantId = restId;
+      const r = getSelectedRestaurant();
+      selectedMenuCategory = 'الكل';
+      const enabled = r.enabledPayments || ['cod'];
+      if (enabled.indexOf(selectedPaymentMethod) === -1) {
+        selectedPaymentMethod = enabled[0];
+      }
+      isRestaurantDetailOpen = true;
+      document.getElementById('homeFeedContainer').classList.add('hidden');
+      document.getElementById('restaurantDetailPage').classList.remove('hidden');
+      renderStackedRestaurants();
+      renderRestaurantDetailPage();
+      renderCartPanels();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeRestaurantDetailPage() {
+      isRestaurantDetailOpen = false;
+      document.getElementById('restaurantDetailPage').classList.add('hidden');
+      document.getElementById('homeFeedContainer').classList.remove('hidden');
+      renderStackedRestaurants();
+      renderSelectedRestaurantMenu();
+      renderCartPanels();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderRestaurantDetailPage() {
+      if (!isRestaurantDetailOpen) return;
+      const r = getSelectedRestaurant();
+      const restItems = menuItems.filter(function(m) { return m.restaurantId === r.id; });
+      const searchQ = ((document.getElementById('detailMenuSearchInput') && document.getElementById('detailMenuSearchInput').value) || '').trim().toLowerCase();
+
+      document.getElementById('detailCoverImg').src = r.image || FALLBACK_IMG;
+      document.getElementById('detailCoverImg').onerror = function() { this.src = FALLBACK_IMG; };
+      document.getElementById('detailLogoImg').src = r.image || FALLBACK_IMG;
+      document.getElementById('detailLogoImg').onerror = function() { this.src = FALLBACK_IMG; };
+      document.getElementById('detailCuisineBadge').textContent = r.cuisine;
+      document.getElementById('detailRestName').textContent = r.name;
+      document.getElementById('detailRestArea').textContent = r.area;
+      document.getElementById('detailRestRating').textContent = getAvgRating(r);
+      document.getElementById('detailRestRatingCount').textContent = (r.ratingCount || 0) + ' تقييم';
+      document.getElementById('detailRestEta').textContent = r.deliveryEta || '35-50 دقيقة';
+      document.getElementById('detailRestFee').textContent = (r.baseDeliveryFee || 0) + ' جنيه';
+      document.getElementById('detailRestZone').textContent = 'حتى ' + (r.zoneRadiusKm || 10) + ' كم';
+
+      const payBox = document.getElementById('detailRestPayments');
+      payBox.innerHTML = '';
+      (r.enabledPayments || ['cod']).forEach(function(pId) {
+        const b = document.createElement('span');
+        b.className = 'text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full';
+        b.textContent = '✓ ' + getPaymentLabel(pId);
+        payBox.appendChild(b);
+      });
+
+      const offersList = document.getElementById('detailRestOffersList');
+      offersList.innerHTML = '';
+      const discountedItems = restItems.filter(function(item) {
+        return item.discountPrice && Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.price);
+      });
+
+      if (r.promoBadge) {
+        const promoCard = document.createElement('div');
+        promoCard.className = 'bg-white border border-orange-200 rounded-2xl p-3.5 flex items-center justify-between gap-2';
+        promoCard.innerHTML = '<div><div class="text-xs font-black text-orange-700">عرض المطعم</div><div class="text-sm font-extrabold text-slate-900 mt-0.5">' + r.promoBadge + '</div></div><span class="text-xl">🔥</span>';
+        offersList.appendChild(promoCard);
+      }
+
+      discountedItems.forEach(function(dItem) {
+        const pct = Math.round(((Number(dItem.price) - Number(dItem.discountPrice)) / Number(dItem.price)) * 100);
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-orange-200 rounded-2xl p-3.5 flex items-center justify-between gap-2';
+        card.innerHTML =
+          '<div class="min-w-0"><div class="text-xs font-black text-slate-900 truncate">' + dItem.name + '</div><div class="text-xs text-slate-500"><span class="line-through">' + dItem.price + ' ج</span> • <strong class="text-orange-600">' + dItem.discountPrice + ' ج</strong></div></div>' +
+          '<button type="button" data-add-detail-offer="' + dItem.id + '" class="detail-offer-add-btn px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold shrink-0">خصم ' + pct + '% +</button>';
+        offersList.appendChild(card);
+      });
+
+      if (!r.promoBadge && !discountedItems.length) {
+        offersList.innerHTML = '<div class="sm:col-span-2 text-xs text-slate-500 bg-white border border-orange-100 rounded-2xl p-3 text-center">لا توجد عروض إضافية حالياً.</div>';
+      }
+
+      document.querySelectorAll('.detail-offer-add-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { addToCart(btn.getAttribute('data-add-detail-offer')); });
+      });
+
+      const cats = ['الكل'].concat(Array.from(new Set(restItems.map(function(m) { return m.category; }))));
+      const pillsBox = document.getElementById('detailMenuCategoryPills');
+      pillsBox.innerHTML = '';
+      cats.forEach(function(cat) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = cat;
+        b.className = selectedMenuCategory === cat
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-white whitespace-nowrap'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap';
+        b.addEventListener('click', function() {
+          selectedMenuCategory = cat;
+          renderRestaurantDetailPage();
+        });
+        pillsBox.appendChild(b);
+      });
+
+      const shown = restItems.filter(function(m) {
+        const matchCat = selectedMenuCategory === 'الكل' || m.category === selectedMenuCategory;
+        const matchQ = !searchQ || (m.name || '').toLowerCase().indexOf(searchQ) !== -1 || (m.description || '').toLowerCase().indexOf(searchQ) !== -1;
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('detailMenuGrid');
+      grid.innerHTML = '';
+      if (!shown.length) {
+        grid.innerHTML = '<div class="sm:col-span-2 text-center py-8 text-xs text-slate-500 bg-slate-50 rounded-2xl">لا توجد أصناف مطابقة.</div>';
+        return;
+      }
+
+      shown.forEach(function(item) {
+        const hasDisc = item.discountPrice && Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.price);
+        const price = hasDisc ? Number(item.discountPrice) : Number(item.price || 0);
+        const art = document.createElement('article');
+        art.className = 'border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/40 flex flex-col justify-between hover:border-orange-300 transition';
+        art.innerHTML =
+          '<div class="h-40 bg-slate-100 relative">' +
+            '<img src="' + (item.image || FALLBACK_IMG) + '" alt="' + item.name + '" class="w-full h-full object-cover" onerror="this.src='' + FALLBACK_IMG + ''" />' +
+            '<span class="absolute top-2 right-2 bg-slate-900/80 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">' + item.category + '</span>' +
+            (hasDisc ? '<span class="absolute top-2 left-2 bg-orange-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full">عرض</span>' : '') +
+          '</div>' +
+          '<div class="p-3.5 space-y-2">' +
+            '<div class="font-extrabold text-sm text-slate-900">' + item.name + '</div>' +
+            '<div class="text-xs text-slate-500">' + (item.description || '') + '</div>' +
+            '<div class="flex items-center justify-between pt-2 border-t border-slate-200/70">' +
+              '<div><span class="font-black text-sm text-slate-900">' + price + ' ج</span>' + (hasDisc ? '<span class="text-xs line-through text-slate-400 mr-1">' + item.price + ' ج</span>' : '') + '</div>' +
+              '<button type="button" data-add-detail-item="' + item.id + '" class="detail-add-cart-btn px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">أضف للسلة +</button>' +
+            '</div>' +
+          '</div>';
+        grid.appendChild(art);
+      });
+
+      document.querySelectorAll('.detail-add-cart-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { addToCart(btn.getAttribute('data-add-detail-item')); });
+      });
+    }
+
+    document.getElementById('backToRestaurantsBtn').addEventListener('click', closeRestaurantDetailPage);
+    document.getElementById('detailMenuSearchInput').addEventListener('input', renderRestaurantDetailPage);
+
+
+    updateTopLocationHeader();
       renderStackedRestaurants();
       renderCartPanels();
       showToast('تم حفظ العنوان واللوكيشن');
@@ -1014,7 +1441,156 @@
       }
       errEl.classList.add('hidden');
       currentDriver = drv;
-      updateTopLocationHeader();
+      let isRestaurantDetailOpen = false;
+
+    function openRestaurantDetailPage(restId) {
+      if (restId) selectedRestaurantId = restId;
+      const r = getSelectedRestaurant();
+      selectedMenuCategory = 'الكل';
+      const enabled = r.enabledPayments || ['cod'];
+      if (enabled.indexOf(selectedPaymentMethod) === -1) {
+        selectedPaymentMethod = enabled[0];
+      }
+      isRestaurantDetailOpen = true;
+      document.getElementById('homeFeedContainer').classList.add('hidden');
+      document.getElementById('restaurantDetailPage').classList.remove('hidden');
+      renderStackedRestaurants();
+      renderRestaurantDetailPage();
+      renderCartPanels();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeRestaurantDetailPage() {
+      isRestaurantDetailOpen = false;
+      document.getElementById('restaurantDetailPage').classList.add('hidden');
+      document.getElementById('homeFeedContainer').classList.remove('hidden');
+      renderStackedRestaurants();
+      renderSelectedRestaurantMenu();
+      renderCartPanels();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderRestaurantDetailPage() {
+      if (!isRestaurantDetailOpen) return;
+      const r = getSelectedRestaurant();
+      const restItems = menuItems.filter(function(m) { return m.restaurantId === r.id; });
+      const searchQ = ((document.getElementById('detailMenuSearchInput') && document.getElementById('detailMenuSearchInput').value) || '').trim().toLowerCase();
+
+      document.getElementById('detailCoverImg').src = r.image || FALLBACK_IMG;
+      document.getElementById('detailCoverImg').onerror = function() { this.src = FALLBACK_IMG; };
+      document.getElementById('detailLogoImg').src = r.image || FALLBACK_IMG;
+      document.getElementById('detailLogoImg').onerror = function() { this.src = FALLBACK_IMG; };
+      document.getElementById('detailCuisineBadge').textContent = r.cuisine;
+      document.getElementById('detailRestName').textContent = r.name;
+      document.getElementById('detailRestArea').textContent = r.area;
+      document.getElementById('detailRestRating').textContent = getAvgRating(r);
+      document.getElementById('detailRestRatingCount').textContent = (r.ratingCount || 0) + ' تقييم';
+      document.getElementById('detailRestEta').textContent = r.deliveryEta || '35-50 دقيقة';
+      document.getElementById('detailRestFee').textContent = (r.baseDeliveryFee || 0) + ' جنيه';
+      document.getElementById('detailRestZone').textContent = 'حتى ' + (r.zoneRadiusKm || 10) + ' كم';
+
+      const payBox = document.getElementById('detailRestPayments');
+      payBox.innerHTML = '';
+      (r.enabledPayments || ['cod']).forEach(function(pId) {
+        const b = document.createElement('span');
+        b.className = 'text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full';
+        b.textContent = '✓ ' + getPaymentLabel(pId);
+        payBox.appendChild(b);
+      });
+
+      const offersList = document.getElementById('detailRestOffersList');
+      offersList.innerHTML = '';
+      const discountedItems = restItems.filter(function(item) {
+        return item.discountPrice && Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.price);
+      });
+
+      if (r.promoBadge) {
+        const promoCard = document.createElement('div');
+        promoCard.className = 'bg-white border border-orange-200 rounded-2xl p-3.5 flex items-center justify-between gap-2';
+        promoCard.innerHTML = '<div><div class="text-xs font-black text-orange-700">عرض المطعم</div><div class="text-sm font-extrabold text-slate-900 mt-0.5">' + r.promoBadge + '</div></div><span class="text-xl">🔥</span>';
+        offersList.appendChild(promoCard);
+      }
+
+      discountedItems.forEach(function(dItem) {
+        const pct = Math.round(((Number(dItem.price) - Number(dItem.discountPrice)) / Number(dItem.price)) * 100);
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-orange-200 rounded-2xl p-3.5 flex items-center justify-between gap-2';
+        card.innerHTML =
+          '<div class="min-w-0"><div class="text-xs font-black text-slate-900 truncate">' + dItem.name + '</div><div class="text-xs text-slate-500"><span class="line-through">' + dItem.price + ' ج</span> • <strong class="text-orange-600">' + dItem.discountPrice + ' ج</strong></div></div>' +
+          '<button type="button" data-add-detail-offer="' + dItem.id + '" class="detail-offer-add-btn px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold shrink-0">خصم ' + pct + '% +</button>';
+        offersList.appendChild(card);
+      });
+
+      if (!r.promoBadge && !discountedItems.length) {
+        offersList.innerHTML = '<div class="sm:col-span-2 text-xs text-slate-500 bg-white border border-orange-100 rounded-2xl p-3 text-center">لا توجد عروض إضافية حالياً.</div>';
+      }
+
+      document.querySelectorAll('.detail-offer-add-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { addToCart(btn.getAttribute('data-add-detail-offer')); });
+      });
+
+      const cats = ['الكل'].concat(Array.from(new Set(restItems.map(function(m) { return m.category; }))));
+      const pillsBox = document.getElementById('detailMenuCategoryPills');
+      pillsBox.innerHTML = '';
+      cats.forEach(function(cat) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = cat;
+        b.className = selectedMenuCategory === cat
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-white whitespace-nowrap'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap';
+        b.addEventListener('click', function() {
+          selectedMenuCategory = cat;
+          renderRestaurantDetailPage();
+        });
+        pillsBox.appendChild(b);
+      });
+
+      const shown = restItems.filter(function(m) {
+        const matchCat = selectedMenuCategory === 'الكل' || m.category === selectedMenuCategory;
+        const matchQ = !searchQ || (m.name || '').toLowerCase().indexOf(searchQ) !== -1 || (m.description || '').toLowerCase().indexOf(searchQ) !== -1;
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('detailMenuGrid');
+      grid.innerHTML = '';
+      if (!shown.length) {
+        grid.innerHTML = '<div class="sm:col-span-2 text-center py-8 text-xs text-slate-500 bg-slate-50 rounded-2xl">لا توجد أصناف مطابقة.</div>';
+        return;
+      }
+
+      shown.forEach(function(item) {
+        const hasDisc = item.discountPrice && Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.price);
+        const price = hasDisc ? Number(item.discountPrice) : Number(item.price || 0);
+        const art = document.createElement('article');
+        art.className = 'border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/40 flex flex-col justify-between hover:border-orange-300 transition';
+        art.innerHTML =
+          '<div class="h-40 bg-slate-100 relative">' +
+            '<img src="' + (item.image || FALLBACK_IMG) + '" alt="' + item.name + '" class="w-full h-full object-cover" onerror="this.src='' + FALLBACK_IMG + ''" />' +
+            '<span class="absolute top-2 right-2 bg-slate-900/80 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">' + item.category + '</span>' +
+            (hasDisc ? '<span class="absolute top-2 left-2 bg-orange-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full">عرض</span>' : '') +
+          '</div>' +
+          '<div class="p-3.5 space-y-2">' +
+            '<div class="font-extrabold text-sm text-slate-900">' + item.name + '</div>' +
+            '<div class="text-xs text-slate-500">' + (item.description || '') + '</div>' +
+            '<div class="flex items-center justify-between pt-2 border-t border-slate-200/70">' +
+              '<div><span class="font-black text-sm text-slate-900">' + price + ' ج</span>' + (hasDisc ? '<span class="text-xs line-through text-slate-400 mr-1">' + item.price + ' ج</span>' : '') + '</div>' +
+              '<button type="button" data-add-detail-item="' + item.id + '" class="detail-add-cart-btn px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">أضف للسلة +</button>' +
+            '</div>' +
+          '</div>';
+        grid.appendChild(art);
+      });
+
+      document.querySelectorAll('.detail-add-cart-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { addToCart(btn.getAttribute('data-add-detail-item')); });
+      });
+    }
+
+    document.getElementById('backToRestaurantsBtn').addEventListener('click', closeRestaurantDetailPage);
+    document.getElementById('detailMenuSearchInput').addEventListener('input', renderRestaurantDetailPage);
+
+
+    updateTopLocationHeader();
       syncDriverPortalView();
       showToast('مرحباً ' + drv.name);
     }
@@ -1068,8 +1644,14 @@
         btn.innerHTML = '<span>' + (c.icon || '🍽️') + '</span><span>' + c.name + '</span>';
         btn.addEventListener('click', function() {
           selectedCuisine = c.name;
+          if (typeof closeRestaurantDetailPage === 'function' && isRestaurantDetailOpen) {
+            isRestaurantDetailOpen = false;
+            document.getElementById('restaurantDetailPage').classList.add('hidden');
+            document.getElementById('homeFeedContainer').classList.remove('hidden');
+          }
           renderCuisineTypes();
           renderStackedRestaurants();
+          document.getElementById('restaurantsStackedList').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
         row.appendChild(btn);
       });
@@ -1081,7 +1663,7 @@
       sortMode = document.getElementById('sortRestaurantsSelect').value;
 
       let list = restaurants.filter(function(r) {
-        const matchCuisine = selectedCuisine === 'الكل' || r.cuisine === selectedCuisine;
+        const matchCuisine = selectedCuisine.trim() === 'الكل' || (r.cuisine || '').trim() === selectedCuisine.trim();
         const matchSearch = !q ||
           (r.name || '').toLowerCase().indexOf(q) !== -1 ||
           (r.cuisine || '').toLowerCase().indexOf(q) !== -1 ||
@@ -1168,18 +1750,7 @@
         card.appendChild(left);
         card.appendChild(imgBox);
 
-        card.addEventListener('click', function() {
-          selectedRestaurantId = r.id;
-          selectedMenuCategory = 'الكل';
-          const enabled = r.enabledPayments || ['cod'];
-          if (enabled.indexOf(selectedPaymentMethod) === -1) {
-            selectedPaymentMethod = enabled[0];
-          }
-          renderStackedRestaurants();
-          renderSelectedRestaurantMenu();
-          renderCartPanels();
-          document.getElementById('selectedRestaurantMenuBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
+        card.addEventListener('click', function() { openRestaurantDetailPage(r.id); });
 
         box.appendChild(card);
       });
@@ -1422,7 +1993,10 @@
       document.getElementById('mobileBarTotal').textContent = total + ' جنيه';
       document.getElementById('mobileBarCount').textContent = count;
 
-      document.getElementById('desktopCartPanel').innerHTML = '<h3 class="text-base font-black border-b border-slate-100 pb-3">سلة الطلبات</h3>' + buildCartHtml();
+      const cartMarkup = '<h3 class="text-base font-black border-b border-slate-100 pb-3">سلة الطلبات</h3>' + buildCartHtml();
+      document.getElementById('desktopCartPanel').innerHTML = cartMarkup;
+      const detailCartEl = document.getElementById('detailDesktopCartPanel');
+      if (detailCartEl) detailCartEl.innerHTML = cartMarkup;
       const modalBody = document.getElementById('modalCartContent');
       if (modalBody) modalBody.innerHTML = buildCartHtml();
 
@@ -2084,7 +2658,156 @@
     document.getElementById('driverUpdateGpsBtn').addEventListener('click', driverUpdateGpsNow);
     document.getElementById('driverLogoutBtn').addEventListener('click', function() {
       currentDriver = null;
-      updateTopLocationHeader();
+      let isRestaurantDetailOpen = false;
+
+    function openRestaurantDetailPage(restId) {
+      if (restId) selectedRestaurantId = restId;
+      const r = getSelectedRestaurant();
+      selectedMenuCategory = 'الكل';
+      const enabled = r.enabledPayments || ['cod'];
+      if (enabled.indexOf(selectedPaymentMethod) === -1) {
+        selectedPaymentMethod = enabled[0];
+      }
+      isRestaurantDetailOpen = true;
+      document.getElementById('homeFeedContainer').classList.add('hidden');
+      document.getElementById('restaurantDetailPage').classList.remove('hidden');
+      renderStackedRestaurants();
+      renderRestaurantDetailPage();
+      renderCartPanels();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeRestaurantDetailPage() {
+      isRestaurantDetailOpen = false;
+      document.getElementById('restaurantDetailPage').classList.add('hidden');
+      document.getElementById('homeFeedContainer').classList.remove('hidden');
+      renderStackedRestaurants();
+      renderSelectedRestaurantMenu();
+      renderCartPanels();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderRestaurantDetailPage() {
+      if (!isRestaurantDetailOpen) return;
+      const r = getSelectedRestaurant();
+      const restItems = menuItems.filter(function(m) { return m.restaurantId === r.id; });
+      const searchQ = ((document.getElementById('detailMenuSearchInput') && document.getElementById('detailMenuSearchInput').value) || '').trim().toLowerCase();
+
+      document.getElementById('detailCoverImg').src = r.image || FALLBACK_IMG;
+      document.getElementById('detailCoverImg').onerror = function() { this.src = FALLBACK_IMG; };
+      document.getElementById('detailLogoImg').src = r.image || FALLBACK_IMG;
+      document.getElementById('detailLogoImg').onerror = function() { this.src = FALLBACK_IMG; };
+      document.getElementById('detailCuisineBadge').textContent = r.cuisine;
+      document.getElementById('detailRestName').textContent = r.name;
+      document.getElementById('detailRestArea').textContent = r.area;
+      document.getElementById('detailRestRating').textContent = getAvgRating(r);
+      document.getElementById('detailRestRatingCount').textContent = (r.ratingCount || 0) + ' تقييم';
+      document.getElementById('detailRestEta').textContent = r.deliveryEta || '35-50 دقيقة';
+      document.getElementById('detailRestFee').textContent = (r.baseDeliveryFee || 0) + ' جنيه';
+      document.getElementById('detailRestZone').textContent = 'حتى ' + (r.zoneRadiusKm || 10) + ' كم';
+
+      const payBox = document.getElementById('detailRestPayments');
+      payBox.innerHTML = '';
+      (r.enabledPayments || ['cod']).forEach(function(pId) {
+        const b = document.createElement('span');
+        b.className = 'text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full';
+        b.textContent = '✓ ' + getPaymentLabel(pId);
+        payBox.appendChild(b);
+      });
+
+      const offersList = document.getElementById('detailRestOffersList');
+      offersList.innerHTML = '';
+      const discountedItems = restItems.filter(function(item) {
+        return item.discountPrice && Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.price);
+      });
+
+      if (r.promoBadge) {
+        const promoCard = document.createElement('div');
+        promoCard.className = 'bg-white border border-orange-200 rounded-2xl p-3.5 flex items-center justify-between gap-2';
+        promoCard.innerHTML = '<div><div class="text-xs font-black text-orange-700">عرض المطعم</div><div class="text-sm font-extrabold text-slate-900 mt-0.5">' + r.promoBadge + '</div></div><span class="text-xl">🔥</span>';
+        offersList.appendChild(promoCard);
+      }
+
+      discountedItems.forEach(function(dItem) {
+        const pct = Math.round(((Number(dItem.price) - Number(dItem.discountPrice)) / Number(dItem.price)) * 100);
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-orange-200 rounded-2xl p-3.5 flex items-center justify-between gap-2';
+        card.innerHTML =
+          '<div class="min-w-0"><div class="text-xs font-black text-slate-900 truncate">' + dItem.name + '</div><div class="text-xs text-slate-500"><span class="line-through">' + dItem.price + ' ج</span> • <strong class="text-orange-600">' + dItem.discountPrice + ' ج</strong></div></div>' +
+          '<button type="button" data-add-detail-offer="' + dItem.id + '" class="detail-offer-add-btn px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold shrink-0">خصم ' + pct + '% +</button>';
+        offersList.appendChild(card);
+      });
+
+      if (!r.promoBadge && !discountedItems.length) {
+        offersList.innerHTML = '<div class="sm:col-span-2 text-xs text-slate-500 bg-white border border-orange-100 rounded-2xl p-3 text-center">لا توجد عروض إضافية حالياً.</div>';
+      }
+
+      document.querySelectorAll('.detail-offer-add-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { addToCart(btn.getAttribute('data-add-detail-offer')); });
+      });
+
+      const cats = ['الكل'].concat(Array.from(new Set(restItems.map(function(m) { return m.category; }))));
+      const pillsBox = document.getElementById('detailMenuCategoryPills');
+      pillsBox.innerHTML = '';
+      cats.forEach(function(cat) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = cat;
+        b.className = selectedMenuCategory === cat
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-white whitespace-nowrap'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap';
+        b.addEventListener('click', function() {
+          selectedMenuCategory = cat;
+          renderRestaurantDetailPage();
+        });
+        pillsBox.appendChild(b);
+      });
+
+      const shown = restItems.filter(function(m) {
+        const matchCat = selectedMenuCategory === 'الكل' || m.category === selectedMenuCategory;
+        const matchQ = !searchQ || (m.name || '').toLowerCase().indexOf(searchQ) !== -1 || (m.description || '').toLowerCase().indexOf(searchQ) !== -1;
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('detailMenuGrid');
+      grid.innerHTML = '';
+      if (!shown.length) {
+        grid.innerHTML = '<div class="sm:col-span-2 text-center py-8 text-xs text-slate-500 bg-slate-50 rounded-2xl">لا توجد أصناف مطابقة.</div>';
+        return;
+      }
+
+      shown.forEach(function(item) {
+        const hasDisc = item.discountPrice && Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.price);
+        const price = hasDisc ? Number(item.discountPrice) : Number(item.price || 0);
+        const art = document.createElement('article');
+        art.className = 'border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/40 flex flex-col justify-between hover:border-orange-300 transition';
+        art.innerHTML =
+          '<div class="h-40 bg-slate-100 relative">' +
+            '<img src="' + (item.image || FALLBACK_IMG) + '" alt="' + item.name + '" class="w-full h-full object-cover" onerror="this.src='' + FALLBACK_IMG + ''" />' +
+            '<span class="absolute top-2 right-2 bg-slate-900/80 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">' + item.category + '</span>' +
+            (hasDisc ? '<span class="absolute top-2 left-2 bg-orange-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full">عرض</span>' : '') +
+          '</div>' +
+          '<div class="p-3.5 space-y-2">' +
+            '<div class="font-extrabold text-sm text-slate-900">' + item.name + '</div>' +
+            '<div class="text-xs text-slate-500">' + (item.description || '') + '</div>' +
+            '<div class="flex items-center justify-between pt-2 border-t border-slate-200/70">' +
+              '<div><span class="font-black text-sm text-slate-900">' + price + ' ج</span>' + (hasDisc ? '<span class="text-xs line-through text-slate-400 mr-1">' + item.price + ' ج</span>' : '') + '</div>' +
+              '<button type="button" data-add-detail-item="' + item.id + '" class="detail-add-cart-btn px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">أضف للسلة +</button>' +
+            '</div>' +
+          '</div>';
+        grid.appendChild(art);
+      });
+
+      document.querySelectorAll('.detail-add-cart-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { addToCart(btn.getAttribute('data-add-detail-item')); });
+      });
+    }
+
+    document.getElementById('backToRestaurantsBtn').addEventListener('click', closeRestaurantDetailPage);
+    document.getElementById('detailMenuSearchInput').addEventListener('input', renderRestaurantDetailPage);
+
+
+    updateTopLocationHeader();
       syncDriverPortalView();
     });
 
@@ -2128,6 +2851,155 @@
     document.getElementById('addRestaurantBtn').addEventListener('click', addRestaurant);
     document.getElementById('addDriverBtn').addEventListener('click', addDriver);
     document.getElementById('submitRatingBtn').addEventListener('click', submitOrderRating);
+
+    let isRestaurantDetailOpen = false;
+
+    function openRestaurantDetailPage(restId) {
+      if (restId) selectedRestaurantId = restId;
+      const r = getSelectedRestaurant();
+      selectedMenuCategory = 'الكل';
+      const enabled = r.enabledPayments || ['cod'];
+      if (enabled.indexOf(selectedPaymentMethod) === -1) {
+        selectedPaymentMethod = enabled[0];
+      }
+      isRestaurantDetailOpen = true;
+      document.getElementById('homeFeedContainer').classList.add('hidden');
+      document.getElementById('restaurantDetailPage').classList.remove('hidden');
+      renderStackedRestaurants();
+      renderRestaurantDetailPage();
+      renderCartPanels();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeRestaurantDetailPage() {
+      isRestaurantDetailOpen = false;
+      document.getElementById('restaurantDetailPage').classList.add('hidden');
+      document.getElementById('homeFeedContainer').classList.remove('hidden');
+      renderStackedRestaurants();
+      renderSelectedRestaurantMenu();
+      renderCartPanels();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderRestaurantDetailPage() {
+      if (!isRestaurantDetailOpen) return;
+      const r = getSelectedRestaurant();
+      const restItems = menuItems.filter(function(m) { return m.restaurantId === r.id; });
+      const searchQ = ((document.getElementById('detailMenuSearchInput') && document.getElementById('detailMenuSearchInput').value) || '').trim().toLowerCase();
+
+      document.getElementById('detailCoverImg').src = r.image || FALLBACK_IMG;
+      document.getElementById('detailCoverImg').onerror = function() { this.src = FALLBACK_IMG; };
+      document.getElementById('detailLogoImg').src = r.image || FALLBACK_IMG;
+      document.getElementById('detailLogoImg').onerror = function() { this.src = FALLBACK_IMG; };
+      document.getElementById('detailCuisineBadge').textContent = r.cuisine;
+      document.getElementById('detailRestName').textContent = r.name;
+      document.getElementById('detailRestArea').textContent = r.area;
+      document.getElementById('detailRestRating').textContent = getAvgRating(r);
+      document.getElementById('detailRestRatingCount').textContent = (r.ratingCount || 0) + ' تقييم';
+      document.getElementById('detailRestEta').textContent = r.deliveryEta || '35-50 دقيقة';
+      document.getElementById('detailRestFee').textContent = (r.baseDeliveryFee || 0) + ' جنيه';
+      document.getElementById('detailRestZone').textContent = 'حتى ' + (r.zoneRadiusKm || 10) + ' كم';
+
+      const payBox = document.getElementById('detailRestPayments');
+      payBox.innerHTML = '';
+      (r.enabledPayments || ['cod']).forEach(function(pId) {
+        const b = document.createElement('span');
+        b.className = 'text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full';
+        b.textContent = '✓ ' + getPaymentLabel(pId);
+        payBox.appendChild(b);
+      });
+
+      const offersList = document.getElementById('detailRestOffersList');
+      offersList.innerHTML = '';
+      const discountedItems = restItems.filter(function(item) {
+        return item.discountPrice && Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.price);
+      });
+
+      if (r.promoBadge) {
+        const promoCard = document.createElement('div');
+        promoCard.className = 'bg-white border border-orange-200 rounded-2xl p-3.5 flex items-center justify-between gap-2';
+        promoCard.innerHTML = '<div><div class="text-xs font-black text-orange-700">عرض المطعم</div><div class="text-sm font-extrabold text-slate-900 mt-0.5">' + r.promoBadge + '</div></div><span class="text-xl">🔥</span>';
+        offersList.appendChild(promoCard);
+      }
+
+      discountedItems.forEach(function(dItem) {
+        const pct = Math.round(((Number(dItem.price) - Number(dItem.discountPrice)) / Number(dItem.price)) * 100);
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-orange-200 rounded-2xl p-3.5 flex items-center justify-between gap-2';
+        card.innerHTML =
+          '<div class="min-w-0"><div class="text-xs font-black text-slate-900 truncate">' + dItem.name + '</div><div class="text-xs text-slate-500"><span class="line-through">' + dItem.price + ' ج</span> • <strong class="text-orange-600">' + dItem.discountPrice + ' ج</strong></div></div>' +
+          '<button type="button" data-add-detail-offer="' + dItem.id + '" class="detail-offer-add-btn px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold shrink-0">خصم ' + pct + '% +</button>';
+        offersList.appendChild(card);
+      });
+
+      if (!r.promoBadge && !discountedItems.length) {
+        offersList.innerHTML = '<div class="sm:col-span-2 text-xs text-slate-500 bg-white border border-orange-100 rounded-2xl p-3 text-center">لا توجد عروض إضافية حالياً.</div>';
+      }
+
+      document.querySelectorAll('.detail-offer-add-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { addToCart(btn.getAttribute('data-add-detail-offer')); });
+      });
+
+      const cats = ['الكل'].concat(Array.from(new Set(restItems.map(function(m) { return m.category; }))));
+      const pillsBox = document.getElementById('detailMenuCategoryPills');
+      pillsBox.innerHTML = '';
+      cats.forEach(function(cat) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = cat;
+        b.className = selectedMenuCategory === cat
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-white whitespace-nowrap'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap';
+        b.addEventListener('click', function() {
+          selectedMenuCategory = cat;
+          renderRestaurantDetailPage();
+        });
+        pillsBox.appendChild(b);
+      });
+
+      const shown = restItems.filter(function(m) {
+        const matchCat = selectedMenuCategory === 'الكل' || m.category === selectedMenuCategory;
+        const matchQ = !searchQ || (m.name || '').toLowerCase().indexOf(searchQ) !== -1 || (m.description || '').toLowerCase().indexOf(searchQ) !== -1;
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('detailMenuGrid');
+      grid.innerHTML = '';
+      if (!shown.length) {
+        grid.innerHTML = '<div class="sm:col-span-2 text-center py-8 text-xs text-slate-500 bg-slate-50 rounded-2xl">لا توجد أصناف مطابقة.</div>';
+        return;
+      }
+
+      shown.forEach(function(item) {
+        const hasDisc = item.discountPrice && Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.price);
+        const price = hasDisc ? Number(item.discountPrice) : Number(item.price || 0);
+        const art = document.createElement('article');
+        art.className = 'border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/40 flex flex-col justify-between hover:border-orange-300 transition';
+        art.innerHTML =
+          '<div class="h-40 bg-slate-100 relative">' +
+            '<img src="' + (item.image || FALLBACK_IMG) + '" alt="' + item.name + '" class="w-full h-full object-cover" onerror="this.src='' + FALLBACK_IMG + ''" />' +
+            '<span class="absolute top-2 right-2 bg-slate-900/80 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">' + item.category + '</span>' +
+            (hasDisc ? '<span class="absolute top-2 left-2 bg-orange-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full">عرض</span>' : '') +
+          '</div>' +
+          '<div class="p-3.5 space-y-2">' +
+            '<div class="font-extrabold text-sm text-slate-900">' + item.name + '</div>' +
+            '<div class="text-xs text-slate-500">' + (item.description || '') + '</div>' +
+            '<div class="flex items-center justify-between pt-2 border-t border-slate-200/70">' +
+              '<div><span class="font-black text-sm text-slate-900">' + price + ' ج</span>' + (hasDisc ? '<span class="text-xs line-through text-slate-400 mr-1">' + item.price + ' ج</span>' : '') + '</div>' +
+              '<button type="button" data-add-detail-item="' + item.id + '" class="detail-add-cart-btn px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">أضف للسلة +</button>' +
+            '</div>' +
+          '</div>';
+        grid.appendChild(art);
+      });
+
+      document.querySelectorAll('.detail-add-cart-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { addToCart(btn.getAttribute('data-add-detail-item')); });
+      });
+    }
+
+    document.getElementById('backToRestaurantsBtn').addEventListener('click', closeRestaurantDetailPage);
+    document.getElementById('detailMenuSearchInput').addEventListener('input', renderRestaurantDetailPage);
+
 
     updateTopLocationHeader();
     renderBanner();
