@@ -19,43 +19,48 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="min-h-screen pb-28 lg:pb-10">
+<body class="min-h-screen pb-32 lg:pb-10">
 
   <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div id="brandLogo" class="w-11 h-11 rounded-2xl bg-rose-600 text-white font-black text-xl flex items-center justify-center shrink-0 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="brandLogo" class="w-10 h-10 rounded-2xl bg-rose-600 text-white font-black text-lg flex items-center justify-center shrink-0">
           🍽️
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 id="restName" class="font-black text-lg sm:text-xl text-slate-900 truncate">مطعم البرنس التجريبي</h1>
+            <h1 id="restName" class="font-black text-base sm:text-xl text-slate-900 truncate">مطعم البرنس التجريبي</h1>
             <select id="restSwitcher" onchange="switchRestaurant(this.value)" class="hidden text-xs font-bold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-slate-700"></select>
           </div>
           <p id="restMeta" class="text-xs text-slate-500 truncate">توصيل سريع • تحضير طازج • عروض يومية</p>
         </div>
       </div>
 
-      <button type="button" onclick="openCartDrawer()" class="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition shrink-0">
-        <span>السلة</span>
-        <span id="headerCartBadge" class="bg-rose-600 text-white text-xs font-black px-2 py-0.5 rounded-full">0</span>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="topAdminBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold border border-slate-200">
+          الإدارة
+        </button>
+        <button type="button" id="topCartBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">
+          <span>السلة</span>
+          <span id="headerCartBadge" class="bg-rose-600 text-white text-xs font-black px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <section class="max-w-6xl mx-auto px-4 pt-4">
-    <div id="heroBanner" class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-slate-900 via-slate-800 to-rose-950 text-white p-6 sm:p-8 shadow-md">
+    <div id="heroBanner" class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-slate-900 via-slate-800 to-rose-950 text-white p-5 sm:p-8 shadow-md">
       <div class="relative z-10 max-w-2xl space-y-2">
         <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 backdrop-blur px-3 py-1 rounded-full text-amber-300">
           🔥 عروض اليوم وتوصيل مباشر لباب البيت
         </span>
-        <h2 id="heroTitle" class="text-2xl sm:text-3xl font-black leading-snug">اطلب أكلك المفضل سخناً في خطوات بسيطة</h2>
-        <p id="heroSubtitle" class="text-sm text-slate-200">اختر أصنافك من المنيو، حدد موقعك لحساب التوصيل بدقة، وتابع حالة طلبك لحظة بلحظة.</p>
+        <h2 id="heroTitle" class="text-xl sm:text-3xl font-black leading-snug">اطلب أكلك المفضل سخناً في خطوات بسيطة</h2>
+        <p id="heroSubtitle" class="text-xs sm:text-sm text-slate-200">اختر أصنافك من المنيو، حدد موقعك لحساب التوصيل بدقة، وتابع حالة طلبك لحظة بلحظة.</p>
       </div>
     </div>
 
     <div id="dbNoticeBanner" class="hidden mt-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-xs font-bold">
-      يعمل المنيو حالياً ببيانات العرض؛ لتفعيل قاعدة البيانات السحابية تأكد من صلاحيات RLS في Supabase أو اضغط دخول الإدارة.
+      يعمل المنيو حالياً بأصناف العرض الجاهزة؛ يمكنك إضافة أصنافك الجديدة مباشرة من زر الإدارة.
     </div>
 
     <div id="orderTrackerCard" class="hidden mt-4 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -89,18 +94,23 @@
   </main>
 
   <div id="mobileStickyBar" class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 p-3 z-30">
-    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
       <div>
-        <div class="text-xs text-slate-500">الإجمالي المتوقع</div>
-        <div id="mobileBarTotal" class="text-lg font-black text-slate-900">0 جنيه</div>
+        <div class="text-[11px] text-slate-500">الإجمالي المتوقع</div>
+        <div id="mobileBarTotal" class="text-base font-black text-slate-900">0 جنيه</div>
       </div>
-      <button type="button" onclick="openCartDrawer()" class="px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold shadow-sm">
-        عرض السلة وإتمام الطلب (<span id="mobileBarCount">0</span>)
-      </button>
+      <div class="flex items-center gap-2">
+        <button type="button" id="mobileAdminBtn" class="px-3 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">
+          الإدارة
+        </button>
+        <button type="button" id="mobileCartBtn" class="px-4 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold shadow-sm">
+          السلة (<span id="mobileBarCount">0</span>)
+        </button>
+      </div>
     </div>
   </div>
 
-  <div id="cartModal" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5 space-y-4 shadow-xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 class="text-lg font-black">سلة الطلبات وإتمام الطلب</h3>
@@ -110,17 +120,17 @@
     </div>
   </div>
 
-  <div id="ownerDrawerModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-3xl rounded-3xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5 shadow-2xl">
+  <div id="ownerDrawerModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-3xl rounded-3xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
           <h3 class="text-lg font-black text-slate-900">إدارة المطعم والطلبات</h3>
           <p class="text-xs text-slate-500">إدارة المنيو، إعدادات التوصيل، واستقبال الطلبات</p>
         </div>
-        <button type="button" onclick="closeOwnerModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold">إغلاق</button>
+        <button type="button" onclick="closeOwnerModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold">إغلاق</button>
       </div>
 
-      <div class="flex gap-2 border-b border-slate-100 pb-3">
+      <div class="flex flex-wrap gap-2 border-b border-slate-100 pb-3">
         <button type="button" id="ownerTabOrders" onclick="switchOwnerTab('orders')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white">الطلبات الواردة</button>
         <button type="button" id="ownerTabMenu" onclick="switchOwnerTab('menu')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">إضافة صنف / عرض</button>
         <button type="button" id="ownerTabDelivery" onclick="switchOwnerTab('delivery')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">إعدادات التوصيل</button>
@@ -170,7 +180,7 @@
 
   <footer class="max-w-6xl mx-auto px-4 pt-10 pb-6 text-center text-xs text-slate-400">
     <span>جميع الحقوق محفوظة • </span>
-    <button type="button" onclick="openOwnerModal()" class="underline hover:text-slate-600">دخول الإدارة</button>
+    <a href="#owner" id="footerAdminLink" class="underline hover:text-slate-600">دخول الإدارة</a>
   </footer>
 
   <script>
@@ -240,7 +250,7 @@
 
     let allRestaurants = [];
     let currentRestaurant = DEMO_RESTAURANT;
-    let menuItems = DEMO_ITEMS;
+    let menuItems = DEMO_ITEMS.slice();
     let localOrders = [];
     let dbConnected = false;
     let selectedCategory = 'الكل';
@@ -248,7 +258,6 @@
     let cart = [];
     let customerCoords = { lat: null, lng: null };
     let trackedOrderId = null;
-    let realtimeSub = null;
 
     let customerForm = {
       name: '',
@@ -259,7 +268,7 @@
     };
 
     function getItemImage(item) {
-      if (item.image_url && item.image_url.startsWith('http')) return item.image_url;
+      if (item.image_url && String(item.image_url).startsWith('http')) return item.image_url;
       const text = ((item.category_name || '') + ' ' + (item.name || '')).toLowerCase();
       if (text.includes('مشوي') || text.includes('فراخ') || text.includes('كفتة') || text.includes('grill')) {
         return FALLBACK_IMAGES.grill;
@@ -313,12 +322,14 @@
     }
 
     function renderCategoryPills() {
-      const cats = ['الكل', ...new Set(menuItems.map((i) => i.category_name || 'عام'))];
+      const sourceList = menuItems && menuItems.length ? menuItems : DEMO_ITEMS;
+      const cats = ['الكل', ...new Set(sourceList.map((i) => i.category_name || 'عام'))];
       const container = document.getElementById('categoryPills');
       container.innerHTML = cats
         .map((cat) => {
           const active = selectedCategory === cat;
-          return `<button type="button" onclick="selectCategory('${cat.replace(/'/g, "\'")}')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition ${
+          const safeCat = String(cat).replace(/'/g, "\'");
+          return `<button type="button" onclick="selectCategory('${safeCat}')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition ${
             active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
           }">${cat}</button>`;
         })
@@ -332,8 +343,9 @@
     }
 
     function renderMenu() {
+      const itemsToShow = menuItems && menuItems.length ? menuItems : DEMO_ITEMS;
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const filtered = menuItems.filter((item) => {
+      const filtered = itemsToShow.filter((item) => {
         const matchCat = selectedCategory === 'الكل' || (item.category_name || 'عام') === selectedCategory;
         const matchText =
           !q ||
@@ -350,8 +362,12 @@
 
       grid.innerHTML = filtered
         .map((item) => {
-          const hasDiscount = item.discount_price !== null && item.discount_price !== undefined && Number(item.discount_price) > 0 && Number(item.discount_price) < Number(item.price);
-          const finalPrice = hasDiscount ? Number(item.discount_price) : Number(item.price);
+          const hasDiscount =
+            item.discount_price !== null &&
+            item.discount_price !== undefined &&
+            Number(item.discount_price) > 0 &&
+            Number(item.discount_price) < Number(item.price);
+          const finalPrice = hasDiscount ? Number(item.discount_price) : Number(item.price || 0);
           const imgSrc = getItemImage(item);
           return `
             <article class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
@@ -382,11 +398,16 @@
     }
 
     function addToCart(itemId) {
-      const item = menuItems.find((m) => m.id === itemId);
+      const sourceList = menuItems && menuItems.length ? menuItems : DEMO_ITEMS;
+      const item = sourceList.find((m) => String(m.id) === String(itemId));
       if (!item) return;
-      const hasDiscount = item.discount_price !== null && item.discount_price !== undefined && Number(item.discount_price) > 0 && Number(item.discount_price) < Number(item.price);
-      const price = hasDiscount ? Number(item.discount_price) : Number(item.price);
-      const existing = cart.find((c) => c.id === item.id);
+      const hasDiscount =
+        item.discount_price !== null &&
+        item.discount_price !== undefined &&
+        Number(item.discount_price) > 0 &&
+        Number(item.discount_price) < Number(item.price);
+      const price = hasDiscount ? Number(item.discount_price) : Number(item.price || 0);
+      const existing = cart.find((c) => String(c.id) === String(item.id));
       if (existing) existing.qty += 1;
       else cart.push({ id: item.id, name: item.name, price, qty: 1 });
       renderCartPanels();
@@ -394,7 +415,7 @@
 
     function updateCartQty(itemId, delta) {
       cart = cart
-        .map((c) => (c.id === itemId ? { ...c, qty: c.qty + delta } : c))
+        .map((c) => (String(c.id) === String(itemId) ? { ...c, qty: c.qty + delta } : c))
         .filter((c) => c.qty > 0);
       renderCartPanels();
     }
@@ -561,8 +582,10 @@
 
       let savedOrder = null;
       if (db && dbConnected && currentRestaurant.id !== 'local-demo-rest') {
-        const { data, error } = await db.from('orders').insert(payload).select().single();
-        if (!error && data) savedOrder = data;
+        try {
+          const { data, error } = await db.from('orders').insert(payload).select().single();
+          if (!error && data) savedOrder = data;
+        } catch (e) {}
       }
 
       if (!savedOrder) {
@@ -579,8 +602,8 @@
       closeCartDrawer();
       renderCartPanels();
       trackedOrderId = savedOrder.id;
-      localStorage.setItem('active_restaurant_order_id', savedOrder.id);
       renderTracker(savedOrder);
+      alert(`تم استلام طلبك بنجاح! رقم الطلب: #${savedOrder.order_number}`);
     }
 
     function renderTracker(order) {
@@ -609,16 +632,21 @@
 
     function closeOwnerModal() {
       document.getElementById('ownerDrawerModal').classList.add('hidden');
+      if (window.location.hash === '#owner') {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
     }
 
     function switchOwnerTab(tab) {
       ['orders', 'menu', 'delivery'].forEach((t) => {
-        document.getElementById('ownerPane' + t.charAt(0).toUpperCase() + t.slice(1)).classList.add('hidden');
-        document.getElementById('ownerTab' + t.charAt(0).toUpperCase() + t.slice(1)).className =
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById('ownerPane' + cap).classList.add('hidden');
+        document.getElementById('ownerTab' + cap).className =
           'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700';
       });
-      document.getElementById('ownerPane' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.remove('hidden');
-      document.getElementById('ownerTab' + tab.charAt(0).toUpperCase() + tab.slice(1)).className =
+      const activeCap = tab.charAt(0).toUpperCase() + tab.slice(1);
+      document.getElementById('ownerPane' + activeCap).classList.remove('hidden');
+      document.getElementById('ownerTab' + activeCap).className =
         'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white';
       if (tab === 'orders') loadOwnerOrders();
     }
@@ -642,19 +670,24 @@
     }
 
     async function loadOwnerOrders() {
-      let orders = localOrders;
+      let orders = localOrders.slice();
       if (db && dbConnected && currentRestaurant.id !== 'local-demo-rest') {
-        const { data } = await db
-          .from('orders')
-          .select('*')
-          .eq('restaurant_id', currentRestaurant.id)
-          .order('created_at', { ascending: false });
-        if (data && data.length) orders = data;
+        try {
+          const { data } = await db
+            .from('orders')
+            .select('*')
+            .eq('restaurant_id', currentRestaurant.id)
+            .order('created_at', { ascending: false });
+          if (data && data.length) {
+            const ids = new Set(data.map((x) => x.id));
+            orders = [...data, ...orders.filter((x) => !ids.has(x.id))];
+          }
+        } catch (e) {}
       }
 
       const container = document.getElementById('ownerPaneOrders');
       if (!orders.length) {
-        container.innerHTML = `<div class="text-sm text-slate-500 text-center py-6">لا توجد طلبات مسجلة حتى الآن.</div>`;
+        container.innerHTML = `<div class="text-sm text-slate-500 text-center py-6">لا توجد طلبات مسجلة حتى الآن. أضف صنفاً للسلة وجرّب إرسال طلب لاختباره هنا.</div>`;
         return;
       }
 
@@ -683,7 +716,9 @@
     async function setOrderStatus(orderId, status) {
       localOrders = localOrders.map((o) => (o.id === orderId ? { ...o, status } : o));
       if (db && dbConnected && currentRestaurant.id !== 'local-demo-rest') {
-        await db.from('orders').update({ status }).eq('id', orderId);
+        try {
+          await db.from('orders').update({ status }).eq('id', orderId);
+        } catch (e) {}
       }
       if (trackedOrderId === orderId) {
         const updated = localOrders.find((o) => o.id === orderId);
@@ -714,10 +749,14 @@
       };
 
       if (db && dbConnected && currentRestaurant.id !== 'local-demo-rest') {
-        const { data, error } = await db.from('menu_items').insert(newItem).select().single();
-        if (!error && data) {
-          menuItems.unshift(data);
-        } else {
+        try {
+          const { data, error } = await db.from('menu_items').insert(newItem).select().single();
+          if (!error && data) {
+            menuItems.unshift(data);
+          } else {
+            menuItems.unshift(newItem);
+          }
+        } catch (e) {
           menuItems.unshift(newItem);
         }
       } else {
@@ -744,7 +783,9 @@
 
       currentRestaurant = { ...currentRestaurant, ...updates };
       if (db && dbConnected && currentRestaurant.id !== 'local-demo-rest') {
-        await db.from('restaurants').update(updates).eq('id', currentRestaurant.id);
+        try {
+          await db.from('restaurants').update(updates).eq('id', currentRestaurant.id);
+        } catch (e) {}
       }
 
       applyRestaurantBranding();
@@ -769,48 +810,58 @@
       applyRestaurantBranding();
 
       if (db && dbConnected && currentRestaurant.id !== 'local-demo-rest') {
-        const { data: items } = await db
-          .from('menu_items')
-          .select('*')
-          .eq('restaurant_id', currentRestaurant.id)
-          .eq('is_available', true)
-          .order('created_at', { ascending: false });
-        if (items && items.length) menuItems = items;
+        try {
+          const { data: items } = await db
+            .from('menu_items')
+            .select('*')
+            .eq('restaurant_id', currentRestaurant.id)
+            .order('created_at', { ascending: false });
+          if (items && items.length) {
+            menuItems = items;
+          } else {
+            menuItems = DEMO_ITEMS.slice();
+          }
+        } catch (e) {
+          menuItems = DEMO_ITEMS.slice();
+        }
+      } else {
+        menuItems = DEMO_ITEMS.slice();
       }
 
       renderCategoryPills();
       renderMenu();
       renderCartPanels();
-
-      if (db && dbConnected && realtimeSub) {
-        db.removeChannel(realtimeSub);
-      }
-      if (db && dbConnected && currentRestaurant.id !== 'local-demo-rest') {
-        realtimeSub = db
-          .channel('customer-order-updates-' + currentRestaurant.id)
-          .on(
-            'postgres_changes',
-            { event: 'UPDATE', schema: 'public', table: 'orders', filter: `restaurant_id=eq.${currentRestaurant.id}` },
-            (payload) => {
-              if (trackedOrderId && payload.new?.id === trackedOrderId) {
-                renderTracker(payload.new);
-              }
-            }
-          )
-          .subscribe();
-      }
     }
 
     function switchRestaurant(id) {
-      const target = allRestaurants.find((r) => r.id === id);
+      const target = allRestaurants.find((r) => String(r.id) === String(id));
       if (target) selectRestaurant(target);
     }
 
+    function bindUiEvents() {
+      document.getElementById('topAdminBtn').addEventListener('click', openOwnerModal);
+      document.getElementById('mobileAdminBtn').addEventListener('click', openOwnerModal);
+      document.getElementById('footerAdminLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        openOwnerModal();
+      });
+      document.getElementById('topCartBtn').addEventListener('click', openCartDrawer);
+      document.getElementById('mobileCartBtn').addEventListener('click', openCartDrawer);
+      window.addEventListener('hashchange', () => {
+        if (window.location.hash === '#owner') openOwnerModal();
+      });
+    }
+
     async function init() {
+      bindUiEvents();
       applyRestaurantBranding();
       renderCategoryPills();
       renderMenu();
       renderCartPanels();
+
+      if (window.location.hash === '#owner') {
+        openOwnerModal();
+      }
 
       if (!db) {
         document.getElementById('dbNoticeBanner').classList.remove('hidden');
@@ -835,10 +886,6 @@
         await selectRestaurant(initialRest);
       } catch (e) {
         document.getElementById('dbNoticeBanner').classList.remove('hidden');
-      }
-
-      if (window.location.hash === '#owner') {
-        openOwnerModal();
       }
     }
 
