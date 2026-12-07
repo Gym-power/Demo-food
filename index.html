@@ -26,8 +26,8 @@
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="openOwnerModal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold border border-slate-200">الإدارة</button>
-        <button type="button" onclick="openCartDrawer()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">
+        <button type="button" id="topAdminBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold border border-slate-200">الإدارة</button>
+        <button type="button" id="topCartBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">
           <span>السلة</span>
           <span id="headerCartBadge" class="bg-rose-600 text-white text-xs font-black px-2 py-0.5 rounded-full">0</span>
         </button>
@@ -42,7 +42,7 @@
       <p class="text-xs sm:text-sm text-slate-200 mt-1">اختر أصنافك من المنيو، حدد موقعك لحساب التوصيل بدقة، وتابع حالة طلبك لحظة بلحظة.</p>
     </div>
 
-    <div id="orderTrackerCard" class="hidden mt-4 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div id="orderTrackerCard" class="hidden mt-4 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <div id="trackerTitle" class="font-extrabold text-emerald-950 text-sm sm:text-base"></div>
         <div id="trackerStatus" class="text-xs sm:text-sm font-semibold text-emerald-700 mt-0.5"></div>
@@ -55,10 +55,10 @@
     <div class="lg:col-span-8 space-y-4">
       <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <input id="searchInput" oninput="renderMenu()" type="search" placeholder="ابحث عن صنف أو وجبة أو عرض..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
+          <input id="searchInput" type="search" placeholder="ابحث عن صنف أو وجبة أو عرض..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
           <div class="inline-flex bg-slate-100 p-1 rounded-xl shrink-0">
-            <button type="button" id="modeDeliveryBtn" onclick="setOrderMode('delivery')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white">توصيل</button>
-            <button type="button" id="modePickupBtn" onclick="setOrderMode('pickup')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-600">استلام من الفرع</button>
+            <button type="button" id="modeDeliveryBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white">توصيل</button>
+            <button type="button" id="modePickupBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-600">استلام من الفرع</button>
           </div>
         </div>
         <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
@@ -78,8 +78,8 @@
         <div id="mobileBarTotal" class="text-base font-black text-slate-900">0 جنيه</div>
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" onclick="openOwnerModal()" class="px-3 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">الإدارة</button>
-        <button type="button" onclick="openCartDrawer()" class="px-4 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold">
+        <button type="button" id="mobileAdminBtn" class="px-3 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">الإدارة</button>
+        <button type="button" id="mobileCartBtn" class="px-4 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold">
           السلة (<span id="mobileBarCount">0</span>)
         </button>
       </div>
@@ -90,7 +90,7 @@
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5 space-y-4 shadow-xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 class="text-lg font-black">سلة الطلبات وإتمام الطلب</h3>
-        <button type="button" onclick="closeCartDrawer()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+        <button type="button" id="closeCartBtn" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
       </div>
       <div id="modalCartContent" class="space-y-4"></div>
     </div>
@@ -103,13 +103,13 @@
           <h3 class="text-lg font-black text-slate-900">إدارة المطعم والطلبات</h3>
           <p class="text-xs text-slate-500">إدارة المنيو، إعدادات التوصيل، واستقبال الطلبات</p>
         </div>
-        <button type="button" onclick="closeOwnerModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold">إغلاق</button>
+        <button type="button" id="closeOwnerBtn" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold">إغلاق</button>
       </div>
 
       <div class="flex flex-wrap gap-2 border-b border-slate-100 pb-3">
-        <button type="button" id="ownerTabOrders" onclick="switchOwnerTab('orders')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white">الطلبات الواردة</button>
-        <button type="button" id="ownerTabMenu" onclick="switchOwnerTab('menu')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">إضافة صنف / عرض</button>
-        <button type="button" id="ownerTabDelivery" onclick="switchOwnerTab('delivery')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">إعدادات التوصيل</button>
+        <button type="button" id="ownerTabOrders" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white">الطلبات الواردة</button>
+        <button type="button" id="ownerTabMenu" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">إضافة صنف / عرض</button>
+        <button type="button" id="ownerTabDelivery" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">إعدادات التوصيل</button>
       </div>
 
       <div id="ownerPaneOrders" class="space-y-3"></div>
@@ -123,7 +123,7 @@
           <input id="newItemImage" type="url" placeholder="رابط صورة الصنف (اختياري)" class="sm:col-span-2 border border-slate-200 rounded-xl px-3 py-2 text-sm" />
           <input id="newItemDesc" placeholder="وصف مختصر للصنف" class="sm:col-span-2 border border-slate-200 rounded-xl px-3 py-2 text-sm" />
         </div>
-        <button type="button" onclick="createMenuItem()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold">حفظ الصنف في المنيو</button>
+        <button type="button" id="saveMenuItemBtn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold">حفظ الصنف في المنيو</button>
       </div>
 
       <div id="ownerPaneDelivery" class="hidden space-y-3">
@@ -145,14 +145,14 @@
             <input id="cfgKmDelivery" type="number" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
           </div>
         </div>
-        <button type="button" onclick="saveDeliveryConfig()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold">حفظ إعدادات المطعم والتوصيل</button>
+        <button type="button" id="saveDeliveryBtn" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold">حفظ إعدادات المطعم والتوصيل</button>
       </div>
     </div>
   </div>
 
   <footer class="max-w-6xl mx-auto px-4 pt-10 pb-6 text-center text-xs text-slate-400">
     <span>جميع الحقوق محفوظة • </span>
-    <a href="#owner" onclick="event.preventDefault(); openOwnerModal();" class="underline hover:text-slate-600">دخول الإدارة</a>
+    <a href="#owner" id="footerAdminLink" class="underline hover:text-slate-600">دخول الإدارة</a>
   </footer>
 
   <script>
@@ -223,11 +223,11 @@
         btn.className = selectedCategory === cat
           ? 'px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white'
           : 'px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200';
-        btn.onclick = function() {
+        btn.addEventListener('click', function() {
           selectedCategory = cat;
           renderCategoryPills();
           renderMenu();
-        };
+        });
         box.appendChild(btn);
       });
     }
@@ -241,38 +241,88 @@
       });
 
       const grid = document.getElementById('menuGrid');
+      grid.innerHTML = '';
       if (!filtered.length) {
         grid.innerHTML = '<div class="sm:col-span-2 bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-500 text-sm">لا توجد أصناف مطابقة.</div>';
         return;
       }
 
-      grid.innerHTML = filtered.map(function(item) {
+      filtered.forEach(function(item) {
         const hasDiscount = item.discountPrice && Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.price);
         const finalPrice = hasDiscount ? Number(item.discountPrice) : Number(item.price || 0);
-        const imgSrc = item.image || FALLBACK_IMG;
-        return (
-          '<article class="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col">' +
-            '<div class="relative h-44 bg-slate-100">' +
-              '<img src="' + imgSrc + '" alt="' + item.name + '" class="w-full h-full object-cover" onerror="this.src='' + FALLBACK_IMG + ''" />' +
-              (hasDiscount ? '<span class="absolute top-3 right-3 bg-rose-600 text-white text-xs font-black px-2.5 py-1 rounded-full">عرض خاص</span>' : '') +
-              '<span class="absolute bottom-3 left-3 bg-slate-950/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">' + (item.category || 'عام') + '</span>' +
-            '</div>' +
-            '<div class="p-4 flex-1 flex flex-col justify-between gap-3">' +
-              '<div>' +
-                '<h3 class="font-extrabold text-base text-slate-900">' + item.name + '</h3>' +
-                '<p class="text-xs text-slate-500 mt-1">' + (item.description || 'طازج ومعد خصيصاً عند الطلب') + '</p>' +
-              '</div>' +
-              '<div class="flex items-center justify-between pt-2 border-t border-slate-100">' +
-                '<div>' +
-                  '<span class="text-base font-black text-slate-900">' + finalPrice + ' ج</span>' +
-                  (hasDiscount ? '<span class="text-xs line-through text-slate-400 mr-1.5">' + item.price + ' ج</span>' : '') +
-                '</div>' +
-                '<button type="button" onclick="addToCart('' + item.id + '')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">إضافة للسلة +</button>' +
-              '</div>' +
-            '</div>' +
-          '</article>'
-        );
-      }).join('');
+
+        const card = document.createElement('article');
+        card.className = 'bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col';
+
+        const imgWrap = document.createElement('div');
+        imgWrap.className = 'relative h-44 bg-slate-100';
+
+        const img = document.createElement('img');
+        img.src = item.image || FALLBACK_IMG;
+        img.alt = item.name;
+        img.className = 'w-full h-full object-cover';
+        img.onerror = function() { this.src = FALLBACK_IMG; };
+        imgWrap.appendChild(img);
+
+        if (hasDiscount) {
+          const badge = document.createElement('span');
+          badge.className = 'absolute top-3 right-3 bg-rose-600 text-white text-xs font-black px-2.5 py-1 rounded-full';
+          badge.textContent = 'عرض خاص';
+          imgWrap.appendChild(badge);
+        }
+
+        const catBadge = document.createElement('span');
+        catBadge.className = 'absolute bottom-3 left-3 bg-slate-950/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg';
+        catBadge.textContent = item.category || 'عام';
+        imgWrap.appendChild(catBadge);
+
+        const body = document.createElement('div');
+        body.className = 'p-4 flex-1 flex flex-col justify-between gap-3';
+
+        const info = document.createElement('div');
+        const title = document.createElement('h3');
+        title.className = 'font-extrabold text-base text-slate-900';
+        title.textContent = item.name;
+
+        const desc = document.createElement('p');
+        desc.className = 'text-xs text-slate-500 mt-1';
+        desc.textContent = item.description || 'طازج ومعد خصيصاً عند الطلب';
+
+        info.appendChild(title);
+        info.appendChild(desc);
+
+        const footer = document.createElement('div');
+        footer.className = 'flex items-center justify-between pt-2 border-t border-slate-100';
+
+        const priceBox = document.createElement('div');
+        const priceSpan = document.createElement('span');
+        priceSpan.className = 'text-base font-black text-slate-900';
+        priceSpan.textContent = finalPrice + ' ج';
+        priceBox.appendChild(priceSpan);
+
+        if (hasDiscount) {
+          const oldSpan = document.createElement('span');
+          oldSpan.className = 'text-xs line-through text-slate-400 mr-1.5';
+          oldSpan.textContent = item.price + ' ج';
+          priceBox.appendChild(oldSpan);
+        }
+
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold';
+        addBtn.textContent = 'إضافة للسلة +';
+        addBtn.addEventListener('click', function() { addToCart(item.id); });
+
+        footer.appendChild(priceBox);
+        footer.appendChild(addBtn);
+
+        body.appendChild(info);
+        body.appendChild(footer);
+
+        card.appendChild(imgWrap);
+        card.appendChild(body);
+        grid.appendChild(card);
+      });
     }
 
     function addToCart(id) {
@@ -305,9 +355,9 @@
               '<div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-none">' +
                 '<div class="min-w-0"><div class="text-xs font-extrabold text-slate-800 truncate">' + c.name + '</div><div class="text-[11px] text-slate-500">' + c.price + ' ج</div></div>' +
                 '<div class="flex items-center gap-1.5 shrink-0">' +
-                  '<button type="button" onclick="changeQty('' + c.id + '', -1)" class="w-6 h-6 rounded-lg bg-slate-100 font-bold text-xs">-</button>' +
+                  '<button type="button" data-qty-id="' + c.id + '" data-delta="-1" class="qty-btn w-6 h-6 rounded-lg bg-slate-100 font-bold text-xs">-</button>' +
                   '<span class="text-xs font-black w-5 text-center">' + c.qty + '</span>' +
-                  '<button type="button" onclick="changeQty('' + c.id + '', 1)" class="w-6 h-6 rounded-lg bg-slate-100 font-bold text-xs">+</button>' +
+                  '<button type="button" data-qty-id="' + c.id + '" data-delta="1" class="qty-btn w-6 h-6 rounded-lg bg-slate-100 font-bold text-xs">+</button>' +
                   '<span class="text-xs font-black text-slate-900 w-14 text-left">' + (c.price * c.qty) + ' ج</span>' +
                 '</div>' +
               '</div>'
@@ -326,7 +376,7 @@
           '<div class="flex justify-between"><span>التوصيل:</span><span class="font-bold">' + deliveryFee + ' جنيه</span></div>' +
           '<div class="flex justify-between text-sm font-black pt-1 border-t border-slate-200"><span>الإجمالي:</span><span>' + total + ' جنيه</span></div>' +
         '</div>' +
-        '<button type="button" onclick="submitOrder()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black">تأكيد الطلب الآن</button>'
+        '<button type="button" data-submit-order="1" class="submit-order-btn w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black">تأكيد الطلب الآن</button>'
       );
     }
 
@@ -342,6 +392,15 @@
       document.getElementById('desktopCartPanel').innerHTML = '<h3 class="text-base font-black border-b border-slate-100 pb-3">سلة الطلبات</h3>' + buildCartHtml();
       const modalBody = document.getElementById('modalCartContent');
       if (modalBody) modalBody.innerHTML = buildCartHtml();
+
+      document.querySelectorAll('.qty-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          changeQty(btn.getAttribute('data-qty-id'), Number(btn.getAttribute('data-delta')));
+        });
+      });
+      document.querySelectorAll('.submit-order-btn').forEach(function(btn) {
+        btn.addEventListener('click', submitOrder);
+      });
     }
 
     function openCartDrawer() {
@@ -385,7 +444,9 @@
       closeCartDrawer();
       renderCartPanels();
 
-      document.getElementById('orderTrackerCard').classList.remove('hidden');
+      const tracker = document.getElementById('orderTrackerCard');
+      tracker.classList.remove('hidden');
+      tracker.classList.add('flex');
       document.getElementById('trackerTitle').textContent = 'متابعة الطلب ' + newOrder.id;
       document.getElementById('trackerStatus').textContent = 'الحالة الحالية: ' + newOrder.status;
       document.getElementById('trackerTotal').textContent = newOrder.total + ' جنيه';
@@ -474,6 +535,22 @@
       renderCartPanels();
       alert('تم حفظ الإعدادات');
     }
+
+    document.getElementById('searchInput').addEventListener('input', renderMenu);
+    document.getElementById('modeDeliveryBtn').addEventListener('click', function() { setOrderMode('delivery'); });
+    document.getElementById('modePickupBtn').addEventListener('click', function() { setOrderMode('pickup'); });
+    document.getElementById('topAdminBtn').addEventListener('click', openOwnerModal);
+    document.getElementById('mobileAdminBtn').addEventListener('click', openOwnerModal);
+    document.getElementById('footerAdminLink').addEventListener('click', function(e) { e.preventDefault(); openOwnerModal(); });
+    document.getElementById('closeOwnerBtn').addEventListener('click', closeOwnerModal);
+    document.getElementById('topCartBtn').addEventListener('click', openCartDrawer);
+    document.getElementById('mobileCartBtn').addEventListener('click', openCartDrawer);
+    document.getElementById('closeCartBtn').addEventListener('click', closeCartDrawer);
+    document.getElementById('ownerTabOrders').addEventListener('click', function() { switchOwnerTab('orders'); });
+    document.getElementById('ownerTabMenu').addEventListener('click', function() { switchOwnerTab('menu'); });
+    document.getElementById('ownerTabDelivery').addEventListener('click', function() { switchOwnerTab('delivery'); });
+    document.getElementById('saveMenuItemBtn').addEventListener('click', createMenuItem);
+    document.getElementById('saveDeliveryBtn').addEventListener('click', saveDeliveryConfig);
 
     renderCategoryPills();
     renderMenu();
