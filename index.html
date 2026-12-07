@@ -987,9 +987,15 @@
             customerProfile.areaLabel = 'لوكيشن الموبايل (' + pos.coords.latitude.toFixed(3) + ', ' + pos.coords.longitude.toFixed(3) + ')';
             document.getElementById('regCustAreaLabel').value = customerProfile.areaLabel;
           }
-          document.getElementById('regLocStatusText').textContent = 'تم تفعيل اللوكيشن بنجاح ✓';
+          if (document.getElementById('regLocStatusText')) {
+            document.getElementById('regLocStatusText').textContent = 'تم تفعيل اللوكيشن بنجاح ✓';
+          }
+          if (document.getElementById('regCustAreaLabel') && !document.getElementById('regCustAreaLabel').value) {
+            document.getElementById('regCustAreaLabel').value = customerProfile.areaLabel;
+          }
           updateTopLocationHeader();
           renderStackedRestaurants();
+          renderCartPanels();
           renderTrackingMapIfActive();
           showToast('تم تفعيل اللوكيشن وتحديث المسافات');
         },
@@ -1631,6 +1637,19 @@
       renderCartPanels();
     }
 
+    function syncCustomerInputsFromForm(container) {
+      if (!container) return;
+      const nEl = container.querySelector('.inline-cust-name');
+      const pEl = container.querySelector('.inline-cust-phone');
+      const aEl = container.querySelector('.inline-cust-addr');
+      const lEl = container.querySelector('.inline-cust-area');
+      if (nEl) customerProfile.name = nEl.value;
+      if (pEl) customerProfile.phone = pEl.value;
+      if (aEl) customerProfile.address = aEl.value;
+      if (lEl) customerProfile.areaLabel = lEl.value;
+      updateTopLocationHeader();
+    }
+
     function buildCartHtml() {
       const r = getSelectedRestaurant();
       const subtotal = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
@@ -1643,9 +1662,9 @@
       }
 
       const listHtml = !cart.length
-        ? '<div class="text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">السلة فارغة — اختر أصنافاً من المنيو</div>'
+        ? '<div class="text-center py-4 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">السلة فارغة — اختر أصنافاً من المنيو</div>'
         : cart.map(function(c) {
-            return '<div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-none">' +
+            return '<div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-none">' +
               '<div class="min-w-0"><div class="text-xs font-extrabold text-slate-800 truncate">' + c.name + '</div><div class="text-[11px] text-slate-500">' + c.price + ' ج</div></div>' +
               '<div class="flex items-center gap-1.5 shrink-0">' +
                 '<button type="button" data-qty-id="' + c.id + '" data-delta="-1" class="qty-btn w-6 h-6 rounded-lg bg-slate-100 font-bold text-xs">-</button>' +
@@ -1655,15 +1674,30 @@
               '</div></div>';
           }).join('');
 
-      const addrInfo = (customerProfile.locationEnabled && customerProfile.address)
-        ? '<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-950 flex items-center justify-between gap-2">' +
-            '<div class="min-w-0"><strong>' + (customerProfile.name || 'العميل') + '</strong> • ' + (customerProfile.areaLabel || 'لوكيشن مفعّل') + '<br/><span class="text-[11px] text-emerald-800 truncate block">' + customerProfile.address + '</span></div>' +
-            '<button type="button" class="open-cust-btn px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-[11px] font-extrabold shrink-0">تغيير</button>' +
-          '</div>'
-        : '<div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-950 flex items-center justify-between gap-2">' +
-            '<span>يلزم فتح اللوكيشن وكتابة تفاصيل العنوان قبل الطلب.</span>' +
-            '<button type="button" class="open-cust-btn px-3 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-extrabold shrink-0">تحديد اللوكيشن</button>' +
-          '</div>';
+      const escAttr = function(val) {
+        return String(val || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      };
+
+      const locStatusBadge = customerProfile.locationEnabled
+        ? '<span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">تم تفعيل اللوكيشن ✓</span>'
+        : '<span class="text-[11px] font-extrabold text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">يلزم فتح اللوكيشن</span>';
+
+      const topCustomerDataBlock =
+        '<div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3 space-y-2.5">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-xs font-black text-slate-900">أولاً: بيانات العميل واللوكيشن والعنوان</span>' +
+            locStatusBadge +
+          '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+            '<input type="text" value="' + escAttr(customerProfile.name) + '" placeholder="اسم العميل *" class="inline-cust-name w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />' +
+            '<input type="tel" value="' + escAttr(customerProfile.phone) + '" placeholder="رقم الموبايل *" class="inline-cust-phone w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />' +
+          '</div>' +
+          '<div class="flex items-center gap-2">' +
+            '<button type="button" class="inline-loc-btn px-3 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-black shrink-0">فتح اللوكيشن</button>' +
+            '<input type="text" value="' + escAttr(customerProfile.areaLabel || (customerProfile.locationEnabled ? 'لوكيشن الموبايل (' + customerProfile.lat.toFixed(3) + ', ' + customerProfile.lng.toFixed(3) + ')' : '')) + '" placeholder="المنطقة / اللوكيشن..." class="inline-cust-area flex-1 min-w-0 bg-white border border-orange-200 rounded-xl px-3 py-2 text-xs font-bold" />' +
+          '</div>' +
+          '<input type="text" value="' + escAttr(customerProfile.address) + '" placeholder="تفاصيل العنوان (الشارع / العمارة / الدور / علامة مميزة) *" class="inline-cust-addr w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />' +
+        '</div>';
 
       const payOptionsHtml = enabledPayments.map(function(pId) {
         const active = selectedPaymentMethod === pId;
@@ -1676,10 +1710,10 @@
         ? '<div class="text-[11px] text-slate-600 bg-white border border-slate-200 rounded-xl p-2">بيانات الدفع للمطعم: <strong>' + r.walletNumber + '</strong>' + (r.paymentNote ? ' • ' + r.paymentNote : '') + '</div>'
         : '';
 
-      return '<div class="max-h-40 overflow-y-auto">' + listHtml + '</div>' +
-        addrInfo +
+      const bottomPaymentAndInvoiceBlock =
+        '<div class="max-h-32 overflow-y-auto bg-white border border-slate-200 rounded-2xl px-3 py-1.5">' + listHtml + '</div>' +
         '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">' +
-          '<div class="text-xs font-black text-slate-900">طريقة الدفع (المفعّلة في ' + r.name + ')</div>' +
+          '<div class="text-xs font-black text-slate-900">ثانياً: طريقة الدفع (المفعّلة في ' + r.name + ')</div>' +
           '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">' + payOptionsHtml + '</div>' +
           walletInfoHtml +
         '</div>' +
@@ -1691,6 +1725,8 @@
           '<div class="flex justify-between text-sm font-black pt-1 border-t border-slate-200"><span>الإجمالي:</span><span>' + total + ' جنيه</span></div>' +
         '</div>' +
         '<button type="button" class="submit-order-btn w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black">تأكيد الطلب وبدء التتبع</button>';
+
+      return topCustomerDataBlock + bottomPaymentAndInvoiceBlock;
     }
 
     function renderCartPanels() {
@@ -1712,19 +1748,35 @@
       if (modalBody) modalBody.innerHTML = buildCartHtml();
 
       document.querySelectorAll('.qty-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() { changeQty(btn.getAttribute('data-qty-id'), Number(btn.getAttribute('data-delta'))); });
+        btn.addEventListener('click', function() {
+          syncCustomerInputsFromForm(btn.closest('#modalCartContent, #desktopCartPanel, #detailDesktopCartPanel'));
+          changeQty(btn.getAttribute('data-qty-id'), Number(btn.getAttribute('data-delta')));
+        });
       });
-      document.querySelectorAll('.open-cust-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() { openCustomerModal(true); });
+      document.querySelectorAll('.inline-loc-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          syncCustomerInputsFromForm(btn.closest('#modalCartContent, #desktopCartPanel, #detailDesktopCartPanel'));
+          requestMobileLocation();
+        });
+      });
+      document.querySelectorAll('.inline-cust-name, .inline-cust-phone, .inline-cust-addr, .inline-cust-area').forEach(function(inp) {
+        inp.addEventListener('input', function() {
+          syncCustomerInputsFromForm(inp.closest('#modalCartContent, #desktopCartPanel, #detailDesktopCartPanel'));
+        });
       });
       document.querySelectorAll('.pay-method-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
+          syncCustomerInputsFromForm(btn.closest('#modalCartContent, #desktopCartPanel, #detailDesktopCartPanel'));
           selectedPaymentMethod = btn.getAttribute('data-pay-method');
           renderCartPanels();
         });
       });
       document.querySelectorAll('.submit-order-btn').forEach(function(btn) {
-        btn.addEventListener('click', function(e) { submitOrderAction(e.target.parentElement); });
+        btn.addEventListener('click', function(e) {
+          const wrap = e.target.closest('#modalCartContent, #desktopCartPanel, #detailDesktopCartPanel') || e.target.parentElement;
+          syncCustomerInputsFromForm(wrap);
+          submitOrderAction(wrap);
+        });
       });
     }
 
@@ -1750,9 +1802,17 @@
       if (errBox) errBox.classList.add('hidden');
 
       if (!cart.length) { setErr('أضف صنفاً أولاً للسلة.'); return; }
-      if (!customerProfile.locationEnabled || !customerProfile.address || !customerProfile.name) {
-        setErr('برجاء استكمال بياناتك وتفعيل اللوكيشن وتفاصيل العنوان أولاً...');
-        openCustomerModal(!customerProfile.locationEnabled);
+      if (!(customerProfile.name || '').trim() || !(customerProfile.phone || '').trim()) {
+        setErr('برجاء إدخال اسم العميل ورقم الموبايل في القسم العلوي أولاً.');
+        return;
+      }
+      if (!customerProfile.locationEnabled) {
+        setErr('برجاء الضغط على "فتح اللوكيشن" وتفعيل موقع الموبايل في القسم العلوي أولاً.');
+        requestMobileLocation();
+        return;
+      }
+      if (!(customerProfile.address || '').trim()) {
+        setErr('برجاء كتابة تفاصيل العنوان (الشارع / العمارة / الدور) في القسم العلوي أولاً.');
         return;
       }
 
