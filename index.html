@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>منصة المطاعم والطلبات واللوجستيات</title>
+  <title>تطبيق المطاعم والطلبات والتقييمات</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -25,93 +25,176 @@
 </head>
 <body class="min-h-screen pb-32 lg:pb-10">
 
-  <!-- Top Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 w-full">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div id="brandLogo" class="w-10 h-10 rounded-2xl bg-rose-600 text-white font-black text-lg flex items-center justify-center shrink-0">م</div>
+  <!-- Top Header: Delivery Location Selector + Customer Account + Driver Portal + Admin + Cart -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 w-full shadow-2xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <!-- Delivery Location Bar (Like Talabat top address selector) -->
+      <button type="button" id="topLocationBtn" class="flex items-center gap-2 text-right min-w-0 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-2xl px-3 py-2 transition">
+        <span class="w-7 h-7 rounded-xl bg-orange-600 text-white flex items-center justify-center text-sm font-black shrink-0">📍</span>
         <div class="min-w-0">
-          <h1 id="restName" class="font-black text-sm sm:text-xl text-slate-900 truncate">سلسلة مطاعم البرنس</h1>
-          <p id="restMeta" class="text-[11px] sm:text-xs text-slate-500 truncate">جاري تحديد أقرب فرع تلقائياً...</p>
+          <div class="text-[10px] font-extrabold text-orange-700 leading-none">التوصيل إلى</div>
+          <div id="topDeliveryAddressText" class="text-xs sm:text-sm font-black text-slate-900 truncate mt-0.5">فعّل اللوكيشن واكتب تفاصيل عنوانك ▾</div>
         </div>
-      </div>
+      </button>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button type="button" id="customerLoginTopBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold truncate max-w-[130px] sm:max-w-none">دخول العميل</button>
+        <button type="button" id="customerLoginTopBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold truncate max-w-[115px] sm:max-w-none">حساب العميل</button>
+        <button type="button" id="driverPortalTopBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-extrabold">بوابة الطيار</button>
         <button type="button" id="topAdminBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold border border-slate-200">الإدارة</button>
-        <button type="button" id="topCartBtn" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">
+        <button type="button" id="topCartBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">
           <span>السلة</span>
-          <span id="headerCartBadge" class="bg-rose-600 text-white text-xs font-black px-2 py-0.5 rounded-full">0</span>
+          <span id="headerCartBadge" class="bg-orange-600 text-white text-xs font-black px-2 py-0.5 rounded-full">0</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Location Gate Banner & Nearest Branch / Map -->
-  <section class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 space-y-3">
-    <div class="rounded-3xl bg-gradient-to-l from-slate-900 via-slate-800 to-rose-950 text-white p-4 sm:p-7 shadow-md space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 px-3 py-1 rounded-full text-amber-300">توجيه تلقائي لأقرب فرع حسب موقعك</span>
-        <button type="button" id="refreshLocBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">تحديد / تحديث موقعي (GPS)</button>
-      </div>
-
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
-        <div>
-          <h2 id="heroTitle" class="text-lg sm:text-3xl font-black leading-snug">اطلب أونلاين من أقرب فرع إليك</h2>
-          <p id="nearestBranchSummary" class="text-xs sm:text-sm text-slate-200 mt-1">يلزم تفعيل الموقع لتحديد الزون وحساب المسافة والفرع الأقرب تلقائياً.</p>
+  <section class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
+    <!-- 1. Editable Top Ad Banner -->
+    <div id="promoBannerCard" class="relative rounded-3xl overflow-hidden bg-slate-900 text-white shadow-md border border-slate-200">
+      <div class="grid md:grid-cols-12 items-center">
+        <div class="md:col-span-7 p-4 sm:p-7 space-y-2.5 bg-gradient-to-l from-slate-950 via-slate-900 to-orange-950">
+          <span id="bannerTagBadge" class="inline-block text-[11px] font-black bg-orange-500/20 text-orange-300 border border-orange-400/30 px-3 py-1 rounded-full">عروض اليوم • توصيل سريع</span>
+          <h2 id="bannerTitleText" class="text-lg sm:text-2xl font-black leading-snug">أقوى المطاعم الأعلى تقييماً في منطقتك</h2>
+          <p id="bannerSubText" class="text-xs sm:text-sm text-slate-300">اختر نوع المطعم، فعّل موقعك لتحديد العنوان والزون، وتابع الأوردر على الخريطة عند التوصيل.</p>
+          <div class="pt-1 flex flex-wrap items-center gap-2">
+            <button type="button" id="bannerCtaBtn" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">استعرض الأعلى تقييماً</button>
+            <button type="button" id="quickEditBannerBtn" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">تعديل البانر</button>
+          </div>
         </div>
-        <div class="bg-white/10 border border-white/15 rounded-2xl px-3.5 py-2.5 text-xs space-y-0.5 shrink-0">
-          <div class="text-amber-300 font-extrabold">الفرع المختار تلقائياً:</div>
-          <div id="assignedBranchLabel" class="font-black text-sm text-white">لم يُحدد بعد</div>
-          <div id="zoneDistanceLabel" class="text-[11px] text-slate-200">المسافة والزون: —</div>
+        <div class="md:col-span-5 h-44 sm:h-52 bg-slate-800">
+          <img id="bannerImageEl" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=80" alt="بانر إعلاني" class="w-full h-full object-cover" />
         </div>
-      </div>
-
-      <!-- Interactive Live Map -->
-      <div class="bg-slate-950/60 border border-white/15 rounded-2xl p-2 sm:p-3 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
-          <span class="font-extrabold text-emerald-300">خريطة الفروع وموقع العميل وتتبع الأوردر</span>
-          <span id="mapStatusText" class="text-slate-300 text-[11px]">يمكنك سحب دبوس موقعك على الخريطة أو الضغط على "تحديد موقعي"</span>
-        </div>
-        <div id="liveMap" class="w-full h-56 sm:h-64 rounded-xl overflow-hidden bg-slate-900"></div>
       </div>
     </div>
 
-    <!-- Live Order Tracker & Progress -->
-    <div id="orderTrackerCard" class="hidden bg-white border border-emerald-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+    <!-- 2. Restaurant Types (Burger / Grills / Seafood / Desserts ...) -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs sm:text-sm font-black text-slate-900">أنواع المطاعم</h3>
+        <span id="activeCuisineLabel" class="text-[11px] font-bold text-orange-600">الكل</span>
+      </div>
+      <div id="cuisineTypesRow" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+    </div>
+
+    <!-- Live Order Tracker (Map is ONLY shown here during order tracking!) -->
+    <div id="orderTrackerCard" class="hidden bg-white border border-emerald-300 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <div id="trackerTitle" class="font-black text-slate-900 text-sm sm:text-base"></div>
           <div id="trackerSubtitle" class="text-xs text-slate-600 mt-0.5"></div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span id="trackerStageBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800"></span>
           <span id="trackerTotal" class="text-sm sm:text-base font-black text-slate-900 bg-slate-100 px-3 py-1.5 rounded-xl"></span>
         </div>
       </div>
+
       <div id="trackerStepsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
-      <div id="trackerDriverInfo" class="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-2.5"></div>
+
+      <!-- Tracking Map: Visible ONLY inside live tracking -->
+      <div class="bg-slate-900 rounded-2xl p-2.5 space-y-2 text-white">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+          <span class="font-extrabold text-emerald-300">خريطة تتبع الأوردر والطيار (تظهر في التتبع فقط)</span>
+          <span id="trackerDriverInfo" class="text-[11px] text-slate-200"></span>
+        </div>
+        <div id="trackingMap" class="w-full h-56 sm:h-64 rounded-xl overflow-hidden bg-slate-800"></div>
+      </div>
+
+      <!-- Post-Delivery Rating Box (Appears once order is delivered) -->
+      <div id="ratingPromptBox" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-black text-amber-950">تم استلام الأوردر — قيّم المطعم والدليفري</div>
+            <div class="text-xs text-amber-800">تقييمك يظهر للعملاء ويُحسب تلقائياً في تقرير المطاعم الأعلى تقييماً.</div>
+          </div>
+          <span id="alreadyRatedBadge" class="hidden text-xs font-extrabold bg-emerald-600 text-white px-3 py-1 rounded-full">تم حفظ تقييمك ✓</span>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3 text-xs">
+          <div class="bg-white border border-amber-200 rounded-xl p-3 space-y-1.5">
+            <label class="block font-black text-slate-800">تقييم المطعم (من 1 إلى 5 نجوم)</label>
+            <select id="rateRestStars" class="w-full border border-slate-200 rounded-xl px-3 py-2 font-bold bg-slate-50">
+              <option value="5">★★★★★ (5 نجوم - ممتاز)</option>
+              <option value="4">★★★★☆ (4 نجوم - جيد جداً)</option>
+              <option value="3">★★★☆☆ (3 نجوم - مقبول)</option>
+              <option value="2">★★☆☆☆ (2 نجمة - ضعيف)</option>
+              <option value="1">★☆☆☆☆ (1 نجمة - سيء)</option>
+            </select>
+          </div>
+          <div class="bg-white border border-amber-200 rounded-xl p-3 space-y-1.5">
+            <label class="block font-black text-slate-800">تقييم الدليفري / الطيار (من 1 إلى 5 نجوم)</label>
+            <select id="rateDriverStars" class="w-full border border-slate-200 rounded-xl px-3 py-2 font-bold bg-slate-50">
+              <option value="5">★★★★★ (5 نجوم - سريع ومحترم)</option>
+              <option value="4">★★★★☆ (4 نجوم - جيد)</option>
+              <option value="3">★★★☆☆ (3 نجوم - متوسط)</option>
+              <option value="2">★★☆☆☆ (2 نجمة - متأخر)</option>
+              <option value="1">★☆☆☆☆ (1 نجمة - سيء)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="rateCommentInput" type="text" placeholder="اكتب ملاحظتك عن الأكل أو التوصيل (اختياري)..." class="flex-1 bg-white border border-amber-200 rounded-xl px-3.5 py-2 text-xs" />
+          <button type="button" id="submitRatingBtn" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-black shrink-0">إرسال التقييم</button>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- Main Menu & Cart -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 grid lg:grid-cols-12 gap-6">
-    <div class="lg:col-span-8 space-y-4 min-w-0">
-      <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-3">
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <input id="searchInput" type="search" placeholder="ابحث عن صنف أو وجبة أو عرض..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
-          <div class="inline-flex bg-slate-100 p-1 rounded-xl shrink-0">
-            <button type="button" id="modeDeliveryBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white">توصيل</button>
-            <button type="button" id="modePickupBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-600">استلام من الفرع</button>
-          </div>
+  <!-- 3. Main Content: Restaurants Stacked List (Talabat Style) + Selected Restaurant Menu + Past Orders + Cart -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 grid lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-8 space-y-5 min-w-0">
+
+      <!-- Search & Sort Bar -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2.5">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="searchInput" type="search" placeholder="ابحث عن مطعم أو وجبة أو صنف..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
+          <select id="sortRestaurantsSelect" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-800">
+            <option value="top_rated">الأعلى تقييماً ⭐</option>
+            <option value="nearest">الأقرب لموقعك 📍</option>
+            <option value="most_reviewed">الأكثر تقييماً</option>
+          </select>
         </div>
-        <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
-      <div id="menuGrid" class="grid sm:grid-cols-2 gap-4"></div>
+
+      <!-- Stacked Restaurants Feed (Like Talabat) -->
+      <section class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm sm:text-base font-black text-slate-900">المطاعم المتاحة</h3>
+          <span id="restaurantsCountBadge" class="text-xs font-bold text-slate-500"></span>
+        </div>
+        <div id="restaurantsStackedList" class="space-y-3"></div>
+      </section>
+
+      <!-- Selected Restaurant Menu Section -->
+      <section id="selectedRestaurantMenuBox" class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+          <div class="space-y-1">
+            <div class="text-[11px] font-extrabold text-orange-600">منيو المطعم المختار</div>
+            <h3 id="activeRestMenuTitle" class="text-base sm:text-lg font-black text-slate-900"></h3>
+            <p id="activeRestMenuMeta" class="text-xs text-slate-500"></p>
+            <div id="activeRestPaymentsBadge" class="flex flex-wrap gap-1.5 pt-1"></div>
+          </div>
+          <div id="menuCategoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        </div>
+        <div id="menuGrid" class="grid sm:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- Customer Past Orders Section ("اطلب مجددا" with live price update!) -->
+      <section id="customerPastOrdersSection" class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <div>
+            <h3 class="text-sm sm:text-base font-black text-slate-900">طلباتي السابقة من المطاعم</h3>
+            <p class="text-xs text-slate-500">اضغط "اطلب مجدداً" لإعادة الطلب مع تحديث الأسعار تلقائياً إذا تغير سعر أي صنف</p>
+          </div>
+          <span id="pastOrdersCountBadge" class="text-xs font-extrabold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">0 طلب</span>
+        </div>
+        <div id="pastOrdersList" class="space-y-2.5"></div>
+      </section>
     </div>
 
+    <!-- Desktop Cart Sidebar -->
     <aside class="hidden lg:block lg:col-span-4 min-w-0">
-      <div id="desktopCartPanel" class="bg-white border border-slate-200 rounded-3xl p-5 sticky top-24 space-y-4"></div>
+      <div id="desktopCartPanel" class="bg-white border border-slate-200 rounded-3xl p-5 sticky top-20 space-y-4"></div>
     </aside>
   </main>
 
@@ -123,49 +206,109 @@
         <div id="mobileBarTotal" class="text-base font-black text-slate-900">0 جنيه</div>
       </div>
       <div class="flex items-center gap-1.5">
-        <button type="button" id="mobileAdminBtn" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">الإدارة</button>
-        <button type="button" id="mobileCartBtn" class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">
+        <button type="button" id="mobileDriverBtn" class="px-2.5 py-2.5 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 text-xs font-extrabold">الطيار</button>
+        <button type="button" id="mobileAdminBtn" class="px-2.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">الإدارة</button>
+        <button type="button" id="mobileCartBtn" class="px-3 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">
           السلة (<span id="mobileBarCount">0</span>)
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Customer Registration / Login Modal -->
+  <!-- Customer Account / Forced Location / Address Details Modal -->
   <div id="customerAuthModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 class="text-lg font-black text-slate-900">تسجيل العميل والموقع</h3>
-          <p class="text-xs text-slate-500">سجل بالاسم ورقم التليفون وفعّل موقعك لتحديد أقرب فرع تلقائياً</p>
+          <h3 class="text-lg font-black text-slate-900">حساب العميل وموقع التوصيل</h3>
+          <p class="text-xs text-slate-500">عند دخول العميل يُفرض تفعيل لوكيشن الموبايل + إدخال تفاصيل العنوان</p>
         </div>
         <button type="button" id="closeCustomerAuthBtn" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
       </div>
 
       <div class="space-y-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">الاسم بالكامل *</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">اسم العميل *</label>
           <input id="regCustName" type="text" placeholder="مثال: معتز رفاعي" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">رقم التليفون *</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">رقم الموبايل *</label>
           <input id="regCustPhone" type="tel" placeholder="010xxxxxxxx" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">تفاصيل العنوان (الشارع / الدور / علامة مميزة)</label>
-          <input id="regCustAddr" type="text" placeholder="مثال: أبو يوسف بجوار مسجد الصابرين" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+
+        <!-- Forced Mobile Location Gate -->
+        <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs">
+              <div class="font-black text-orange-950">خدمات الموقع في الموبايل (إجباري)</div>
+              <div id="regLocStatusText" class="text-orange-800 mt-0.5">لم يتم فتح اللوكيشن بعد</div>
+            </div>
+            <button type="button" id="regCaptureLocBtn" class="px-3 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold shrink-0">فتح اللوكيشن</button>
+          </div>
+          <input id="regCustAreaLabel" type="text" placeholder="اسم المنطقة / اللوكيشن (مثال: فتح الله أبو يوسف - العجمي)" class="w-full bg-white border border-orange-200 rounded-xl px-3 py-2 text-xs font-bold" />
         </div>
 
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div class="text-xs">
-            <div class="font-extrabold text-amber-950">الموقع الجغرافي (GPS) مطلوب</div>
-            <div id="regLocStatusText" class="text-amber-800 mt-0.5">لم يتم التقاط الموقع بعد</div>
-          </div>
-          <button type="button" id="regCaptureLocBtn" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shrink-0">فتح الموقع الآن</button>
+        <!-- Detailed Address Fields -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700">تفاصيل العنوان (الشارع / العمارة / الدور / علامة مميزة) *</label>
+          <input id="regCustAddr" type="text" placeholder="مثال: شارع الخدمة الاجتماعية، عمارة 12، الدور 4" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
 
         <div id="custAuthError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></div>
-        <button type="button" id="saveCustomerProfileBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold">حفظ والدخول للطلب</button>
+        <button type="button" id="saveCustomerProfileBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold">حفظ العنوان والدخول</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Driver Login & Live Delivery Console Modal (Username/Password + Live Position + Mark Delivered) -->
+  <div id="driverPortalModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-2xl rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-black text-slate-900">بوابة الطيار / الدليفري</h3>
+          <p class="text-xs text-slate-500">دخول الطيار بيوزر وباسورد لتحديث موقعه وتأكيد "تم التسليم" عند تسليم الأوردر</p>
+        </div>
+        <button type="button" id="closeDriverModalBtn" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+      </div>
+
+      <!-- Driver Login Box -->
+      <div id="driverLoginBox" class="space-y-3">
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">اسم المستخدم (يوزر الطيار)</label>
+            <input id="driverLoginUser" type="text" placeholder="مثال: kareem" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور (باسورد الطيار)</label>
+            <input id="driverLoginPass" type="password" placeholder="أدخل كلمة المرور" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+        </div>
+        <div id="driverLoginError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></div>
+        <button type="button" id="driverLoginSubmitBtn" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-extrabold">دخول حساب الطيار</button>
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 text-[11px] text-sky-950 space-y-1">
+          <div class="font-extrabold">حسابات الطيارين التجريبية:</div>
+          <div>• <span class="font-bold">kareem</span> / <span class="font-bold">1234</span> (كابتن كريم أحمد)</div>
+          <div>• <span class="font-bold">omar</span> / <span class="font-bold">1234</span> (كابتن عمر السيد)</div>
+        </div>
+      </div>
+
+      <!-- Logged-in Driver Console -->
+      <div id="driverConsoleBox" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-sky-50 border border-sky-200 rounded-2xl p-3">
+          <div class="text-xs">
+            <div id="activeDriverHeader" class="font-black text-sky-950 text-sm"></div>
+            <div id="activeDriverCoordsText" class="text-sky-800 mt-0.5"></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="driverUpdateGpsBtn" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">تحديث موقعي الآن</button>
+            <button type="button" id="driverLogoutBtn" class="px-3 py-1.5 rounded-xl bg-white border border-sky-300 text-sky-900 text-xs font-bold">خروج</button>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="text-xs sm:text-sm font-black text-slate-900">الطلبات المسندة للتوصيل</h4>
+          <div id="driverAssignedOrdersList" class="space-y-2.5"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -186,8 +329,8 @@
     <div class="bg-white w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 class="text-lg font-black text-slate-900">تسجيل دخول الإدارة</h3>
-          <p class="text-xs text-slate-500">الدخول حسب صلاحيات المستخدم المسجل</p>
+          <h3 class="text-lg font-black text-slate-900">تسجيل دخول الإدارة والمطاعم</h3>
+          <p class="text-xs text-slate-500">الدخول حسب صلاحيات المستخدم أو حساب المطعم</p>
         </div>
         <button type="button" id="closeLoginBtn" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
       </div>
@@ -206,10 +349,10 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-[11px] text-slate-600 space-y-1">
-        <div class="font-extrabold text-slate-800">حسابات تجريبية بصلاحيات مختلفة:</div>
-        <div>• <span class="font-bold">admin</span> / <span class="font-bold">1234</span> : صلاحيات كاملة (كل التبويبات)</div>
-        <div>• <span class="font-bold">orders</span> / <span class="font-bold">1234</span> : مسؤول طلبات وطيارين فقط</div>
-        <div>• <span class="font-bold">vendor</span> / <span class="font-bold">1234</span> : بائع (أقسام وأصناف فرعه فقط)</div>
+        <div class="font-extrabold text-slate-800">حسابات تجريبية:</div>
+        <div>• <span class="font-bold">admin</span> / <span class="font-bold">1234</span> : كل الصلاحيات (البانر، المطاعم، الدفع الإلكتروني، الطلبات، التقييمات)</div>
+        <div>• <span class="font-bold">orders</span> / <span class="font-bold">1234</span> : الطلبات والطيارون</div>
+        <div>• <span class="font-bold">vendor</span> / <span class="font-bold">1234</span> : حساب المطعم (الأصناف + تفعيل طرق الدفع الإلكتروني للمطعم)</div>
       </div>
     </div>
   </div>
@@ -220,8 +363,8 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <h3 class="text-base sm:text-xl font-black text-slate-900">لوحة التحكم والصلاحيات</h3>
-            <span id="currentSessionBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700"></span>
+            <h3 class="text-base sm:text-xl font-black text-slate-900">لوحة التحكم وحسابات المطاعم</h3>
+            <span id="currentSessionBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800"></span>
           </div>
           <p id="permissionSummaryText" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
@@ -233,165 +376,173 @@
 
       <!-- Role-Filtered Tabs -->
       <div id="adminTabsBar" class="flex flex-wrap gap-2 border-b border-slate-100 pb-3">
-        <button type="button" data-tab="menu" data-perm="menu" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white">الأقسام والأصناف</button>
-        <button type="button" data-tab="orders" data-perm="orders" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">الطلبات وتتبع الحالة</button>
-        <button type="button" data-tab="restaurants" data-perm="restaurants" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">المطاعم واللوكيشن</button>
-        <button type="button" data-tab="vendors" data-perm="vendors" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">البائعون والصلاحيات</button>
-        <button type="button" data-tab="drivers" data-perm="drivers" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">الطيارون</button>
-        <button type="button" data-tab="reports" data-perm="reports" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">التقارير</button>
+        <button type="button" data-tab="banner" data-perm="banner" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white">البانر وأنواع المطاعم</button>
+        <button type="button" data-tab="menu" data-perm="menu" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">الأصناف والدفع الإلكتروني</button>
+        <button type="button" data-tab="orders" data-perm="orders" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">الطلبات والتتبع</button>
+        <button type="button" data-tab="restaurants" data-perm="restaurants" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">المطاعم والزون</button>
+        <button type="button" data-tab="vendors" data-perm="vendors" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">المستخدمون والصلاحيات</button>
+        <button type="button" data-tab="drivers" data-perm="drivers" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">الطيارون وبيانات الدخول</button>
+        <button type="button" data-tab="reports" data-perm="reports" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">التقارير والتقييمات</button>
       </div>
 
-      <!-- Tab 1: Categories & Items -->
-      <div id="pane-menu" class="admin-pane space-y-5">
+      <!-- Tab: Editable Banner & Restaurant Types -->
+      <div id="pane-banner" class="admin-pane space-y-5">
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h4 class="text-sm font-black text-slate-900">التحكم الكامل في البانر الإعلاني أعلى التطبيق</h4>
+          <div class="grid sm:grid-cols-2 gap-3">
             <div>
-              <h4 class="text-sm font-black text-slate-900">الأقسام الجاهزة (تفعيل / إخفاء فوري للعملاء)</h4>
-              <p class="text-xs text-slate-500">إخفاء القسم يخفيه فوراً من شريط الأقسام ومن أصناف العملاء.</p>
+              <label class="block text-xs font-bold text-slate-700 mb-1">شارة العرض</label>
+              <input id="editBannerTag" type="text" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             </div>
-            <div class="flex gap-2 w-full sm:w-auto">
-              <input id="quickCategoryName" type="text" placeholder="اسم قسم جديد (مثلاً: مشويات)" class="flex-1 sm:w-48 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm" />
-              <button type="button" id="addCategoryBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shrink-0">+ إضافة قسم</button>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">عنوان البانر الرئيسي</label>
+              <input id="editBannerTitle" type="text" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">وصف البانر</label>
+              <input id="editBannerSub" type="text" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">رابط صورة البانر</label>
+              <input id="editBannerImg" type="url" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             </div>
           </div>
-          <div id="adminCategoriesList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-2"></div>
+          <button type="button" id="saveBannerConfigBtn" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-extrabold">حفظ وتحديث البانر فوراً</button>
         </div>
 
         <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-          <h4 class="text-sm font-black text-slate-900">إضافة صنف جديد داخل قسم جاهز</h4>
+          <h4 class="text-sm font-black text-slate-900">إضافة نوع مطعم جديد (برجر / مشويات / سي فود / حلويات...)</h4>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="newCuisineName" type="text" placeholder="مثال: كريب وشاورما" class="flex-1 border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
+            <input id="newCuisineIcon" type="text" placeholder="أيقونة (مثال: 🌯)" class="sm:w-28 border border-slate-200 rounded-xl px-3 py-2 text-sm text-center" />
+            <button type="button" id="addCuisineBtn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold">+ إضافة نوع</button>
+          </div>
+          <div id="adminCuisinesList" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+      </div>
+
+      <!-- Tab: Menu Items + Per-Restaurant Online Payment Settings -->
+      <div id="pane-menu" class="admin-pane hidden space-y-5">
+        <!-- Per-Restaurant Online Payment Activation inside Restaurant Account -->
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-black text-emerald-950">تفعيل طرق الدفع الإلكترونية داخل حساب المطعم</h4>
+              <p class="text-xs text-emerald-800">اختر المطعم وفعّل المحافظ الإلكترونية / البطاقات / InstaPay مع رقم المحفظة أو رابط الدفع</p>
+            </div>
+            <select id="paymentRestSelector" class="bg-white border border-emerald-300 rounded-xl px-3 py-2 text-xs font-black text-slate-900"></select>
+          </div>
+
+          <div id="restPaymentMethodsBox" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs"></div>
+
+          <div class="grid sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">رقم المحفظة / InstaPay الخاص بالمطعم</label>
+              <input id="restWalletNumberInput" type="text" placeholder="مثال: 010xxxxxxxx أو اسم مستخدم InstaPay" class="w-full bg-white border border-emerald-200 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظة الدفع الإلكتروني للمطعم</label>
+              <input id="restPaymentNoteInput" type="text" placeholder="مثال: أرسل سكرين شوت التحويل أو ادفع أونلاين" class="w-full bg-white border border-emerald-200 rounded-xl px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <button type="button" id="saveRestPaymentsBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">حفظ طرق الدفع للمطعم</button>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+          <h4 class="text-sm font-black text-slate-900">إضافة صنف للمطعم المختار حالياً</h4>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">اختر القسم *</label>
-              <select id="newItemCatSelect" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white"></select>
+              <label class="block text-xs font-bold text-slate-600 mb-1">اسم الصنف *</label>
+              <input id="newItemName" placeholder="مثال: وجبة تشيكن برجر دابل" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">اسم الصنف أو العرض *</label>
-              <input id="newItemName" placeholder="مثال: وجبة ميكس جريل" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">قسم الصنف</label>
+              <input id="newItemCat" placeholder="مثال: وجبات رئيسية" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">السعر الأساسي (جنيه) *</label>
-              <input id="newItemPrice" type="number" placeholder="250" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">السعر (جنيه) *</label>
+              <input id="newItemPrice" type="number" placeholder="160" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">سعر العرض (اختياري)</label>
-              <input id="newItemDiscount" type="number" placeholder="210" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+              <input id="newItemDiscount" type="number" placeholder="135" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">رابط الصورة (اختياري)</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">رابط الصورة</label>
               <input id="newItemImage" type="url" placeholder="https://..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">وصف مختصر</label>
-              <input id="newItemDesc" placeholder="وصف مختصر للصنف" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+              <input id="newItemDesc" placeholder="وصف قصير للصنف" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
             </div>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-              <input id="newItemVisible" type="checkbox" checked class="w-4 h-4 rounded accent-rose-600" />
-              <span>ظاهر للعملاء فور الحفظ</span>
-            </label>
-            <button type="button" id="saveMenuItemBtn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold">حفظ الصنف</button>
-          </div>
+          <button type="button" id="saveMenuItemBtn" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-extrabold">حفظ الصنف</button>
         </div>
-
         <div id="adminItemsManagerList" class="space-y-2"></div>
       </div>
 
-      <!-- Tab 2: Orders & Manual Orders & Status Progression -->
-      <div id="pane-orders" class="admin-pane hidden space-y-5">
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-          <h4 class="text-sm font-black text-slate-900">إضافة طلب يدوي جديد (يوجه تلقائياً للفرع الأقرب حسب العنوان/اللوكيشن)</h4>
-          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <input id="manualCustName" type="text" placeholder="اسم العميل *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="manualCustPhone" type="tel" placeholder="رقم الموبايل *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="manualCustAddr" type="text" placeholder="العنوان *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <select id="manualItemSelect" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm"></select>
-            <input id="manualQty" type="number" min="1" value="1" placeholder="الكمية" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <select id="manualDriverSelect" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm"></select>
-            <div class="sm:col-span-2 flex justify-end">
-              <button type="button" id="createManualOrderBtn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">تسجيل الطلب</button>
-            </div>
-          </div>
-        </div>
-
+      <!-- Tab: Orders & Tracking Progression + Driver Assignment -->
+      <div id="pane-orders" class="admin-pane hidden space-y-4">
         <div id="ownerPaneOrders" class="space-y-3"></div>
       </div>
 
-      <!-- Tab 3: Restaurants + Branch Location (Lat/Lng) + Zone Radius -->
+      <!-- Tab: Restaurants + Type + Zone + Rating -->
       <div id="pane-restaurants" class="admin-pane hidden space-y-4">
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-          <h4 class="text-sm font-black text-slate-900">إضافة مطعم / فرع جديد مع إحداثيات اللوكيشن والزون</h4>
+          <h4 class="text-sm font-black text-slate-900">إضافة مطعم جديد في القائمة</h4>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <input id="newRestName" type="text" placeholder="اسم المطعم / الفرع *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="newRestArea" type="text" placeholder="العنوان / المنطقة *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="newRestFee" type="number" placeholder="رسوم التوصيل الأساسية (جنيه)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="newRestLat" type="number" step="any" placeholder="خط العرض Lat (مثال: 31.2156)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="newRestLng" type="number" step="any" placeholder="خط الطول Lng (مثال: 29.9553)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="newRestRadius" type="number" placeholder="نطاق الزون بالكم (مثال: 8)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newRestName" type="text" placeholder="اسم المطعم *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <select id="newRestCuisine" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm"></select>
+            <input id="newRestArea" type="text" placeholder="المنطقة / العنوان *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newRestFee" type="number" placeholder="رسوم التوصيل (جنيه)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newRestEta" type="text" placeholder="مدة التوصيل (مثال: 35-50 دقيقة)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newRestPromo" type="text" placeholder="عرض المطعم (مثال: خصم 20%)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newRestLat" type="number" step="any" placeholder="Lat (مثال: 31.1489)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newRestLng" type="number" step="any" placeholder="Lng (مثال: 29.8118)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newRestRadius" type="number" placeholder="زون التوصيل بالكم (مثال: 10)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" id="useCurrentGpsForBranchBtn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold">التقاط إحداثيات موقعي الحالي للفرع</button>
-            <button type="button" id="addRestaurantBtn" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">+ إضافة الفرع</button>
-          </div>
+          <button type="button" id="addRestaurantBtn" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">+ إضافة مطعم</button>
         </div>
         <div id="adminRestaurantsList" class="grid sm:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- Tab 4: Vendors & Granular User Permissions -->
-      <div id="pane-vendors" class="admin-pane hidden space-y-5">
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-          <h4 class="text-sm font-black text-slate-900">إضافة بائع / شريك فرع</h4>
-          <div class="grid sm:grid-cols-3 gap-3">
-            <input id="newVendorName" type="text" placeholder="اسم البائع *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="newVendorPhone" type="tel" placeholder="رقم الموبايل *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <select id="newVendorRestSelect" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm"></select>
-          </div>
-          <button type="button" id="addVendorBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">+ إضافة بائع</button>
-          <div id="adminVendorsList" class="grid sm:grid-cols-2 gap-2.5 pt-2"></div>
-        </div>
-
+      <!-- Tab: Users & Permissions -->
+      <div id="pane-vendors" class="admin-pane hidden space-y-4">
         <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-          <h4 class="text-sm font-black text-slate-900">إدارة المستخدمين وتخصيص صلاحيات كل مستخدم بدقة</h4>
-          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <input id="newUserFullName" type="text" placeholder="الاسم الكامل *" class="border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="newUserLogin" type="text" placeholder="اسم المستخدم *" class="border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="newUserPass" type="text" placeholder="كلمة المرور *" class="border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <select id="newUserRestScope" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white"></select>
-          </div>
-          <div class="space-y-1.5">
-            <div class="text-xs font-bold text-slate-700">اختر الصلاحيات المسموحة لهذا الحساب:</div>
-            <div id="newUserPermsBox" class="flex flex-wrap gap-3 text-xs font-bold text-slate-700">
-              <label class="inline-flex items-center gap-1.5"><input type="checkbox" value="menu" checked class="perm-checkbox rounded" /> الأقسام والأصناف</label>
-              <label class="inline-flex items-center gap-1.5"><input type="checkbox" value="orders" class="perm-checkbox rounded" /> الطلبات والحالة</label>
-              <label class="inline-flex items-center gap-1.5"><input type="checkbox" value="restaurants" class="perm-checkbox rounded" /> المطاعم واللوكيشن</label>
-              <label class="inline-flex items-center gap-1.5"><input type="checkbox" value="vendors" class="perm-checkbox rounded" /> البائعون والصلاحيات</label>
-              <label class="inline-flex items-center gap-1.5"><input type="checkbox" value="drivers" class="perm-checkbox rounded" /> الطيارون</label>
-              <label class="inline-flex items-center gap-1.5"><input type="checkbox" value="reports" class="perm-checkbox rounded" /> التقارير</label>
-            </div>
-          </div>
-          <button type="button" id="addSystemUserBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">+ إنشاء مستخدم بصلاحياته</button>
-          <div id="adminUsersList" class="space-y-2.5 pt-2"></div>
+          <h4 class="text-sm font-black text-slate-900">تخصيص صلاحيات المستخدمين</h4>
+          <div id="adminUsersList" class="space-y-2.5"></div>
         </div>
       </div>
 
-      <!-- Tab 5: Drivers -->
+      <!-- Tab: Drivers + Username/Password Dispatch Credentials -->
       <div id="pane-drivers" class="admin-pane hidden space-y-4">
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-          <h4 class="text-sm font-black text-slate-900">إضافة طيار جديد</h4>
-          <div class="grid sm:grid-cols-3 gap-3">
+          <h4 class="text-sm font-black text-slate-900">إضافة طيار جديد (يوزر وباسورد لمتابعة الموقع وتأكيد التسليم)</h4>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <input id="newDriverName" type="text" placeholder="اسم الطيار *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="newDriverPhone" type="tel" placeholder="رقم موبايل الطيار *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-            <input id="newDriverVehicle" type="text" placeholder="الوسيلة (موتوسيكل / عربية)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newDriverPhone" type="tel" placeholder="رقم الموبايل *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newDriverUser" type="text" placeholder="يوزر الطيار *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newDriverPass" type="text" placeholder="باسورد الطيار *" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+            <input id="newDriverVehicle" type="text" placeholder="الوسيلة (موتوسيكل)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm" />
           </div>
-          <button type="button" id="addDriverBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">+ إضافة طيار</button>
+          <button type="button" id="addDriverBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">+ إضافة طيار وتوليد حسابه</button>
         </div>
         <div id="adminDriversList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- Tab 6: Reports -->
-      <div id="pane-reports" class="admin-pane hidden space-y-4">
+      <!-- Tab: Reports & High-Rated Restaurants Report -->
+      <div id="pane-reports" class="admin-pane hidden space-y-5">
         <div id="reportsSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
-        <div id="reportsBreakdownList" class="space-y-2 text-xs"></div>
+
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-3">
+          <h4 class="text-sm font-black text-slate-900">تقرير المطاعم الأعلى تقييماً (متوسط النجوم + عدد التقييمات)</h4>
+          <div id="highRatedReportList" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
+          <h4 class="text-sm font-black text-slate-900">سجل تقييمات العملاء الأخيرة (المطعم + الدليفري)</h4>
+          <div id="recentRatingsLog" class="space-y-2 text-xs"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -406,76 +557,208 @@
 
   <script>
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=75';
-    const ALL_PERMS = ['menu', 'orders', 'restaurants', 'vendors', 'drivers', 'reports'];
+    const ALL_PERMS = ['banner', 'menu', 'orders', 'restaurants', 'vendors', 'drivers', 'reports'];
     const PERM_LABELS = {
-      menu: 'الأقسام والأصناف',
-      orders: 'الطلبات والحالة',
-      restaurants: 'المطاعم واللوكيشن',
-      vendors: 'البائعون والصلاحيات',
-      drivers: 'الطيارون',
-      reports: 'التقارير'
+      banner: 'البانر وأنواع المطاعم',
+      menu: 'الأصناف والدفع الإلكتروني',
+      orders: 'الطلبات والتتبع',
+      restaurants: 'المطاعم والزون',
+      vendors: 'المستخدمون والصلاحيات',
+      drivers: 'الطيارون وبيانات الدخول',
+      reports: 'التقارير والتقييمات'
     };
 
-    // Branches with coordinates (Alexandria branches: Smouha & El Agamy)
-    let restaurants = [
-      { id: 'r1', name: 'فرع سموحة', address: 'سموحة - الإسكندرية', lat: 31.2156, lng: 29.9553, zoneRadiusKm: 8, baseDeliveryFee: 20, pricePerKm: 3 },
-      { id: 'r2', name: 'فرع العجمي الهانوفيل', address: 'العجمي الهانوفيل - الإسكندرية', lat: 31.1489, lng: 29.8118, zoneRadiusKm: 10, baseDeliveryFee: 25, pricePerKm: 3 }
+    const PAYMENT_METHODS_CATALOG = [
+      { id: 'card', label: 'بطاقة بنكية (فيزا / ماستر)' },
+      { id: 'vodafone_cash', label: 'فودافون كاش / محافظ إلكترونية' },
+      { id: 'instapay', label: 'إنستا باي (InstaPay)' },
+      { id: 'cod', label: 'الدفع عند الاستلام (كاش)' }
     ];
-    let activeRestaurantId = 'r1';
 
-    let categories = [
-      { id: 'c1', name: 'مشويات وعروض', active: true },
-      { id: 'c2', name: 'مقبلات ومشروبات', active: true },
-      { id: 'c3', name: 'بيتزا وفطائر', active: true },
-      { id: 'c4', name: 'ساندويتشات', active: false },
-      { id: 'c5', name: 'حلويات', active: false }
+    // 1. Editable Ad Banner State
+    let bannerConfig = {
+      tag: 'عروض اليوم • توصيل سريع',
+      title: 'أقوى المطاعم الأعلى تقييماً في منطقتك',
+      subtitle: 'اختر نوع المطعم، فعّل موقعك لتحديد العنوان والزون، وتابع الأوردر على الخريطة عند التوصيل.',
+      ctaText: 'استعرض الأعلى تقييماً',
+      image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=80'
+    };
+
+    // 2. Restaurant Types (Burger / Grills / Seafood / Desserts ...)
+    let cuisineTypes = [
+      { id: 'all', name: 'الكل', icon: '🍽️' },
+      { id: 'burger', name: 'برجر', icon: '🍔' },
+      { id: 'grills', name: 'مشويات', icon: '🥩' },
+      { id: 'seafood', name: 'سي فود', icon: '🦐' },
+      { id: 'desserts', name: 'حلويات', icon: '🍰' },
+      { id: 'pizza', name: 'بيتزا', icon: '🍕' },
+      { id: 'chicken', name: 'فراخ مقرمشة', icon: '🍗' }
     ];
+    let selectedCuisine = 'الكل';
+    let sortMode = 'top_rated';
+
+    // 3. Stacked Restaurants List (with per-restaurant online payment settings & rating stats)
+    let restaurants = [
+      {
+        id: 'r1',
+        name: 'كرم الشام للمشويات',
+        cuisine: 'مشويات',
+        area: 'سموحة - الإسكندرية',
+        lat: 31.2156,
+        lng: 29.9553,
+        zoneRadiusKm: 10,
+        baseDeliveryFee: 25,
+        deliveryEta: '35-45 دقيقة',
+        promoBadge: 'خصم 20% على وجبات مختارة',
+        image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=75',
+        ratingSum: 490,
+        ratingCount: 100,
+        enabledPayments: ['card', 'vodafone_cash', 'instapay', 'cod'],
+        walletNumber: '01001112233',
+        paymentNote: 'متاح الدفع أونلاين بالبطاقة أو إنستا باي أو فودافون كاش'
+      },
+      {
+        id: 'r2',
+        name: 'أسماك ريحانة وسي فود',
+        cuisine: 'سي فود',
+        area: 'العجمي أبو يوسف - الإسكندرية',
+        lat: 31.1489,
+        lng: 29.8118,
+        zoneRadiusKm: 12,
+        baseDeliveryFee: 28,
+        deliveryEta: '40-55 دقيقة',
+        promoBadge: 'خصم 25% على الجمبري',
+        image: 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=600&q=75',
+        ratingSum: 276,
+        ratingCount: 60,
+        enabledPayments: ['vodafone_cash', 'instapay', 'cod'],
+        walletNumber: '01098887766',
+        paymentNote: 'تحويل فوري عبر إنستا باي أو فودافون كاش'
+      },
+      {
+        id: 'r3',
+        name: 'بومبا سماش برجر',
+        cuisine: 'برجر',
+        area: 'أبو يوسف - الإسكندرية',
+        lat: 31.152,
+        lng: 29.825,
+        zoneRadiusKm: 9,
+        baseDeliveryFee: 20,
+        deliveryEta: '25-40 دقيقة',
+        promoBadge: 'خصم 15%',
+        image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=75',
+        ratingSum: 368,
+        ratingCount: 80,
+        enabledPayments: ['card', 'instapay', 'cod'],
+        walletNumber: 'bomba.burger@instapay',
+        paymentNote: 'دفع إلكتروني سريع'
+      },
+      {
+        id: 'r4',
+        name: 'لافا تشيكن كرسبي',
+        cuisine: 'فراخ مقرمشة',
+        area: 'سموحة - الإسكندرية',
+        lat: 31.211,
+        lng: 29.948,
+        zoneRadiusKm: 10,
+        baseDeliveryFee: 22,
+        deliveryEta: '30-45 دقيقة',
+        promoBadge: 'خصم 20%',
+        image: 'https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?auto=format&fit=crop&w=600&q=75',
+        ratingSum: 211,
+        ratingCount: 48,
+        enabledPayments: ['card', 'vodafone_cash', 'cod'],
+        walletNumber: '01223334455',
+        paymentNote: 'محفظة أو بطاقة'
+      },
+      {
+        id: 'r5',
+        name: 'سلطان الكنافة والحلويات',
+        cuisine: 'حلويات',
+        area: 'الهانوفيل - الإسكندرية',
+        lat: 31.145,
+        lng: 29.805,
+        zoneRadiusKm: 11,
+        baseDeliveryFee: 20,
+        deliveryEta: '30-40 دقيقة',
+        promoBadge: 'توصيل مجاني على العروض',
+        image: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=600&q=75',
+        ratingSum: 336,
+        ratingCount: 70,
+        enabledPayments: ['vodafone_cash', 'instapay', 'card', 'cod'],
+        walletNumber: '01155566677',
+        paymentNote: 'جميع طرق الدفع متاحة'
+      }
+    ];
+
+    let selectedRestaurantId = 'r1';
+    let selectedMenuCategory = 'الكل';
+    let selectedPaymentMethod = 'card';
 
     let menuItems = [
-      { id: '1', restaurantId: 'r1', category: 'مشويات وعروض', name: 'عرض نص فرخة مشوية + أرز + طحينة', description: 'عرض يومي مميز يكفي فردين', image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=75', price: 220, discountPrice: 179, visible: true },
-      { id: '2', restaurantId: 'r1', category: 'مشويات وعروض', name: 'وجبة كفتة حاتي (ربع كيلو)', description: 'تقدم مع عيش بلدي وسلطة', image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=75', price: 190, discountPrice: null, visible: true },
-      { id: '3', restaurantId: 'r1', category: 'مقبلات ومشروبات', name: 'بطاطس محمرة كبيرة + صوص جبنة', description: 'مقرمشة وطازجة', image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=75', price: 75, discountPrice: 59, visible: true },
-      { id: '4', restaurantId: 'r2', category: 'بيتزا وفطائر', name: 'بيتزا سوبر سوبريم وسط', description: 'جبنة موتزاريلا، لحوم مدخنة، فلفل وزيتون', image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=75', price: 185, discountPrice: 155, visible: true },
-      { id: '5', restaurantId: 'r2', category: 'مشويات وعروض', name: 'عرض وجبة شيش طاووق عجمي', description: 'شيش طاووق متبل مع أرز بسمتي وتومية', image: 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=800&q=75', price: 210, discountPrice: 175, visible: true }
+      { id: 'm1', restaurantId: 'r1', category: 'مشويات', name: 'وجبة ميكس جريل كرم الشام', description: 'كفتة + شيش + أرز بسمتي + طحينة', image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=700&q=75', price: 240, discountPrice: 195 },
+      { id: 'm2', restaurantId: 'r1', category: 'مشويات', name: 'نص فرخة مشوية على الفحم', description: 'تتبيلة شرقية مع سلطة طحينة وخبز', image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=75', price: 210, discountPrice: 175 },
+      { id: 'm3', restaurantId: 'r2', category: 'سي فود', name: 'صينية جمبري وسي فود بالصوص', description: 'جمبري، كاليماري، فيليه مع أرز صيادية', image: 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=700&q=75', price: 320, discountPrice: 260 },
+      { id: 'm4', restaurantId: 'r3', category: 'برجر', name: 'دابل سماش برجر شيدر', description: 'قطعتان لحم بقري طازج + صوص بومبا الخاص', image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=75', price: 185, discountPrice: 159 },
+      { id: 'm5', restaurantId: 'r4', category: 'فراخ مقرمشة', name: 'بوكس 8 قطع تشيكن مقرمش', description: 'مقرمش من الخارج وطري من الداخل مع كولسلو', image: 'https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?auto=format&fit=crop&w=700&q=75', price: 230, discountPrice: 189 },
+      { id: 'm6', restaurantId: 'r5', category: 'حلويات', name: 'كنافة نوتيلا وبندق فاخر', description: 'تقدم ساخنة مع كريمة وشوكولاتة', image: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=700&q=75', price: 140, discountPrice: null }
     ];
 
-    let vendors = [
-      { id: 'v1', name: 'محمود حسن', phone: '01012345678', restaurantId: 'r1' },
-      { id: 'v2', name: 'سارة إبراهيم', phone: '01298765432', restaurantId: 'r2' }
-    ];
-
-    // Granular permissions per user (strictly enforced!)
     let systemUsers = [
-      { id: 'u1', fullName: 'المدير العام', username: 'admin', password: '1234', restaurantScope: 'ALL', permissions: ['menu', 'orders', 'restaurants', 'vendors', 'drivers', 'reports'] },
-      { id: 'u2', fullName: 'مشرف الطلبات والطيارين', username: 'orders', password: '1234', restaurantScope: 'ALL', permissions: ['orders', 'drivers'] },
-      { id: 'u3', fullName: 'بائع فرع سموحة', username: 'vendor', password: '1234', restaurantScope: 'r1', permissions: ['menu'] }
+      { id: 'u1', fullName: 'المدير العام', username: 'admin', password: '1234', permissions: ['banner', 'menu', 'orders', 'restaurants', 'vendors', 'drivers', 'reports'] },
+      { id: 'u2', fullName: 'مسؤول الطلبات والطيارين', username: 'orders', password: '1234', permissions: ['orders', 'drivers'] },
+      { id: 'u3', fullName: 'حساب المطعم والمنيو والدفع', username: 'vendor', password: '1234', permissions: ['menu', 'restaurants'] }
     ];
 
+    // Drivers with username + password + live coordinates so owner/supervisors/customers track & driver confirms delivery
     let drivers = [
-      { id: 'd1', name: 'كابتن كريم أحمد', phone: '01055511122', vehicle: 'موتوسيكل', status: 'متاح' },
-      { id: 'd2', name: 'كابتن عمر السيد', phone: '01144433322', vehicle: 'موتوسيكل', status: 'متاح' },
-      { id: 'd3', name: 'كابتن طارق سمير', phone: '01277788899', vehicle: 'سيارة', status: 'في توصيلة' }
+      { id: 'd1', name: 'كابتن كريم أحمد', phone: '01055511122', username: 'kareem', password: '1234', vehicle: 'موتوسيكل', status: 'متاح', lat: 31.182, lng: 29.885, ratingSum: 96, ratingCount: 20 },
+      { id: 'd2', name: 'كابتن عمر السيد', phone: '01144433322', username: 'omar', password: '1234', vehicle: 'موتوسيكل', status: 'متاح', lat: 31.150, lng: 29.818, ratingSum: 88, ratingCount: 19 },
+      { id: 'd3', name: 'كابتن طارق سمير', phone: '01277788899', username: 'tarek', password: '1234', vehicle: 'سيارة', status: 'في توصيلة', lat: 31.212, lng: 29.950, ratingSum: 72, ratingCount: 16 }
     ];
 
     let customerProfile = {
       name: '',
       phone: '',
+      areaLabel: '',
       address: '',
       lat: null,
       lng: null,
-      locationVerified: false
+      locationEnabled: false
     };
 
-    let calculatedNearest = null; // { branch, distanceKm, insideZone, deliveryFee }
-    let orders = [];
-    let selectedCategory = 'الكل';
-    let orderMode = 'delivery';
+    // Pre-populated sample past order so customer sees "اطلب مجدداً" with live price sync immediately
+    let orders = [
+      {
+        id: 'ORD-099',
+        restaurantId: 'r1',
+        restaurantName: 'كرم الشام للمشويات',
+        restLat: 31.2156,
+        restLng: 29.9553,
+        custLat: 31.1489,
+        custLng: 29.8118,
+        customerName: 'عميل سابق',
+        customerPhone: '01000000000',
+        customerAddress: 'فتح الله أبو يوسف - العجمي',
+        items: [{ itemId: 'm1', name: 'وجبة ميكس جريل كرم الشام', qty: 1, priceAtOrder: 180 }],
+        itemsSummary: 'وجبة ميكس جريل كرم الشام ×1',
+        driverId: 'd1',
+        paymentMethod: 'instapay',
+        total: 205,
+        status: 'تم التوصيل',
+        rated: false
+      }
+    ];
+
+    let ratingsLog = [];
     let cart = [];
     let currentUser = null;
-    let mapInstance = null;
-    let customerMarker = null;
-    let branchMarkers = [];
-    let zoneCircles = [];
+    let currentDriver = null;
+    let trackingMap = null;
+    let trackCustMarker = null;
+    let trackRestMarker = null;
+    let trackDriverMarker = null;
+    let trackRouteLine = null;
     let toastTimer = null;
 
     function showToast(msg) {
@@ -486,7 +769,23 @@
       toastTimer = setTimeout(function() { el.classList.add('hidden'); }, 3000);
     }
 
-    // Haversine formula in km
+    function getAvgRating(r) {
+      if (!r.ratingCount || r.ratingCount <= 0) return '4.5';
+      return (r.ratingSum / r.ratingCount).toFixed(1);
+    }
+
+    function getEffectiveItemPrice(itemId, fallbackPrice) {
+      const found = menuItems.find(function(m) { return String(m.id) === String(itemId); });
+      if (!found) return Number(fallbackPrice || 0);
+      const hasDisc = found.discountPrice && Number(found.discountPrice) > 0 && Number(found.discountPrice) < Number(found.price);
+      return hasDisc ? Number(found.discountPrice) : Number(found.price || fallbackPrice || 0);
+    }
+
+    function getPaymentLabel(id) {
+      const found = PAYMENT_METHODS_CATALOG.find(function(p) { return p.id === id; });
+      return found ? found.label : id;
+    }
+
     function haversineKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
       const toRad = function(v) { return (v * Math.PI) / 180; };
@@ -495,305 +794,552 @@
       const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
         Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
         Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function evaluateNearestBranch(lat, lng) {
-      if (typeof lat !== 'number' || typeof lng !== 'number' || !restaurants.length) return null;
-      let best = null;
-      restaurants.forEach(function(branch) {
-        const dist = haversineKm(lat, lng, Number(branch.lat || 31.2), Number(branch.lng || 29.9));
-        const insideZone = dist <= Number(branch.zoneRadiusKm || 10);
-        const extraKm = Math.max(0, Math.ceil(dist - 2));
-        const fee = Math.round(Number(branch.baseDeliveryFee || 20) + extraKm * Number(branch.pricePerKm || 3));
-        if (!best || dist < best.distanceKm) {
-          best = {
-            branch: branch,
-            distanceKm: Number(dist.toFixed(1)),
-            insideZone: insideZone,
-            deliveryFee: fee
-          };
-        }
-      });
-      return best;
+    function getDistanceToCustomerKm(rest) {
+      if (!customerProfile.locationEnabled || typeof customerProfile.lat !== 'number') return null;
+      return Number(haversineKm(customerProfile.lat, customerProfile.lng, Number(rest.lat || 31.2), Number(rest.lng || 29.9)).toFixed(1));
     }
 
-    function applyLocationUpdate(lat, lng, sourceLabel) {
-      customerProfile.lat = lat;
-      customerProfile.lng = lng;
-      customerProfile.locationVerified = true;
-
-      calculatedNearest = evaluateNearestBranch(lat, lng);
-      if (calculatedNearest) {
-        activeRestaurantId = calculatedNearest.branch.id;
+    function updateTopLocationHeader() {
+      const el = document.getElementById('topDeliveryAddressText');
+      if (customerProfile.locationEnabled) {
+        const place = customerProfile.areaLabel || customerProfile.address || ('موقع GPS (' + customerProfile.lat.toFixed(3) + ', ' + customerProfile.lng.toFixed(3) + ')');
+        el.textContent = place + (customerProfile.address ? ' • ' + customerProfile.address : '') + ' ▾';
+      } else if (customerProfile.address) {
+        el.textContent = customerProfile.address + ' (فعّل اللوكيشن) ▾';
+      } else {
+        el.textContent = 'فعّل اللوكيشن واكتب تفاصيل عنوانك ▾';
       }
 
-      document.getElementById('regLocStatusText').textContent = 'تم تحديد الموقع (' + lat.toFixed(4) + ', ' + lng.toFixed(4) + ')';
-      document.getElementById('mapStatusText').textContent = (sourceLabel || 'موقع محدث') + ' • يمكنك تحريك الدبوس لتغيير النقطة';
+      const custBtn = document.getElementById('customerLoginTopBtn');
+      custBtn.textContent = customerProfile.name ? customerProfile.name : 'حساب العميل';
 
-      updateMapMarkers();
-      syncAllStorefront();
+      const drvBtn = document.getElementById('driverPortalTopBtn');
+      drvBtn.textContent = currentDriver ? ('طيار: ' + currentDriver.name.split(' ')[1]) : 'بوابة الطيار';
     }
 
-    function requestCustomerGPS(onSuccessCallback) {
+    // Customer login / location modal triggers mobile GPS & address entry
+    function openCustomerModal(forcePrompt) {
+      document.getElementById('regCustName').value = customerProfile.name || '';
+      document.getElementById('regCustPhone').value = customerProfile.phone || '';
+      document.getElementById('regCustAreaLabel').value = customerProfile.areaLabel || '';
+      document.getElementById('regCustAddr').value = customerProfile.address || '';
+      document.getElementById('custAuthError').classList.add('hidden');
+
+      const m = document.getElementById('customerAuthModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+
+      if (forcePrompt || !customerProfile.locationEnabled) {
+        requestMobileLocation();
+      }
+    }
+
+    function closeCustomerModal() {
+      const m = document.getElementById('customerAuthModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function requestMobileLocation() {
       if (!navigator.geolocation) {
-        showToast('المتصفح لا يدعم تحديد الموقع التلقائي');
+        showToast('المتصفح لا يدعم خدمات الموقع — اكتب تفاصيل العنوان يدوياً');
         return;
       }
-      document.getElementById('mapStatusText').textContent = 'جاري طلب إذن الموقع وتحديد إحداثياتك...';
+      document.getElementById('regLocStatusText').textContent = 'جاري طلب تفعيل لوكيشن الموبايل...';
       navigator.geolocation.getCurrentPosition(
         function(pos) {
-          applyLocationUpdate(pos.coords.latitude, pos.coords.longitude, 'GPS مباشر');
-          if (typeof onSuccessCallback === 'function') onSuccessCallback();
+          customerProfile.lat = pos.coords.latitude;
+          customerProfile.lng = pos.coords.longitude;
+          customerProfile.locationEnabled = true;
+          if (!customerProfile.areaLabel) {
+            customerProfile.areaLabel = 'لوكيشن الموبايل (' + pos.coords.latitude.toFixed(3) + ', ' + pos.coords.longitude.toFixed(3) + ')';
+            document.getElementById('regCustAreaLabel').value = customerProfile.areaLabel;
+          }
+          document.getElementById('regLocStatusText').textContent = 'تم تفعيل اللوكيشن بنجاح ✓';
+          updateTopLocationHeader();
+          renderStackedRestaurants();
+          renderTrackingMapIfActive();
+          showToast('تم تفعيل اللوكيشن وتحديث المسافات');
         },
         function() {
-          document.getElementById('mapStatusText').textContent = 'تعذر فتح GPS تلقائياً — اضغط على الخريطة لتحديد موقعك يدوياً';
-          showToast('برجاء السماح بالوصول للموقع أو النقر على الخريطة لتحديد موقعك');
+          document.getElementById('regLocStatusText').textContent = 'يرجى السماح باللوكيشن في الموبايل أو كتابة العنوان بالتفصيل';
+          showToast('فعّل خدمات الموقع في الموبايل أو أدخل تفاصيل العنوان');
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );
     }
 
-    function initMap() {
-      if (typeof L === 'undefined') return;
-      const defaultLat = 31.185;
-      const defaultLng = 29.89;
-      mapInstance = L.map('liveMap').setView([defaultLat, defaultLng], 11);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap'
-      }).addTo(mapInstance);
+    function saveCustomerModal() {
+      const name = (document.getElementById('regCustName').value || '').trim();
+      const phone = (document.getElementById('regCustPhone').value || '').trim();
+      const areaLabel = (document.getElementById('regCustAreaLabel').value || '').trim();
+      const addr = (document.getElementById('regCustAddr').value || '').trim();
+      const errBox = document.getElementById('custAuthError');
 
-      mapInstance.on('click', function(e) {
-        applyLocationUpdate(e.latlng.lat, e.latlng.lng, 'تحديد يدوي من الخريطة');
-      });
-
-      updateMapMarkers();
-    }
-
-    function updateMapMarkers() {
-      if (!mapInstance || typeof L === 'undefined') return;
-
-      branchMarkers.forEach(function(m) { mapInstance.removeLayer(m); });
-      zoneCircles.forEach(function(c) { mapInstance.removeLayer(c); });
-      branchMarkers = [];
-      zoneCircles = [];
-
-      restaurants.forEach(function(r) {
-        const bLat = Number(r.lat || 31.2);
-        const bLng = Number(r.lng || 29.9);
-        const isSelected = calculatedNearest && calculatedNearest.branch.id === r.id;
-
-        const marker = L.circleMarker([bLat, bLng], {
-          radius: isSelected ? 10 : 8,
-          color: isSelected ? '#e11d48' : '#0f172a',
-          fillColor: isSelected ? '#e11d48' : '#334155',
-          fillOpacity: 0.9
-        }).addTo(mapInstance).bindPopup('<strong>' + r.name + '</strong><br/>' + r.address + '<br/>زون التوصيل: ' + (r.zoneRadiusKm || 10) + ' كم');
-
-        const circle = L.circle([bLat, bLng], {
-          radius: Number(r.zoneRadiusKm || 10) * 1000,
-          color: isSelected ? '#e11d48' : '#64748b',
-          weight: isSelected ? 2 : 1,
-          fillOpacity: isSelected ? 0.12 : 0.04
-        }).addTo(mapInstance);
-
-        branchMarkers.push(marker);
-        zoneCircles.push(circle);
-      });
-
-      if (customerProfile.locationVerified && typeof customerProfile.lat === 'number') {
-        if (!customerMarker) {
-          customerMarker = L.marker([customerProfile.lat, customerProfile.lng], { draggable: true }).addTo(mapInstance);
-          customerMarker.bindPopup('موقعك الحالي');
-          customerMarker.on('dragend', function(ev) {
-            const p = ev.target.getLatLng();
-            applyLocationUpdate(p.lat, p.lng, 'سحب دبوس العميل');
-          });
-        } else {
-          customerMarker.setLatLng([customerProfile.lat, customerProfile.lng]);
-        }
-
-        const boundsPoints = [[customerProfile.lat, customerProfile.lng]];
-        if (calculatedNearest) {
-          boundsPoints.push([Number(calculatedNearest.branch.lat), Number(calculatedNearest.branch.lng)]);
-        }
-        mapInstance.fitBounds(boundsPoints, { padding: [30, 30], maxZoom: 14 });
+      if (!name || !phone) {
+        errBox.textContent = 'برجاء إدخال الاسم ورقم الموبايل.';
+        errBox.classList.remove('hidden');
+        return;
       }
-    }
-
-    function getActiveRestaurant() {
-      if (calculatedNearest && calculatedNearest.branch) return calculatedNearest.branch;
-      return restaurants.find(function(r) { return r.id === activeRestaurantId; }) || restaurants[0];
-    }
-
-    function getActiveCategoryNames() {
-      return categories.filter(function(c) { return c.active; }).map(function(c) { return c.name; });
-    }
-
-    function getVisibleStorefrontItems() {
-      const r = getActiveRestaurant();
-      const activeCatSet = new Set(getActiveCategoryNames());
-      return menuItems.filter(function(item) {
-        return item.restaurantId === r.id && item.visible !== false && activeCatSet.has(item.category);
-      });
-    }
-
-    function syncAllStorefront() {
-      const r = getActiveRestaurant();
-      document.getElementById('brandLogo').textContent = (r.name || 'م').trim().charAt(0) || 'م';
-      document.getElementById('restName').textContent = r.name;
-      const feePreview = calculatedNearest && orderMode === 'delivery' ? calculatedNearest.deliveryFee : r.baseDeliveryFee;
-      document.getElementById('restMeta').textContent = r.address + ' • التوصيل: ' + feePreview + ' ج';
-      document.getElementById('heroTitle').textContent = 'منيو ' + r.name;
-
-      const custBtn = document.getElementById('customerLoginTopBtn');
-      if (customerProfile.name && customerProfile.phone) {
-        custBtn.textContent = customerProfile.name + ' (' + customerProfile.phone + ')';
-      } else {
-        custBtn.textContent = 'دخول / تسجيل العميل';
+      if (!customerProfile.locationEnabled) {
+        errBox.textContent = 'برجاء الضغط على "فتح اللوكيشن" وتفعيل خدمات الموقع في الموبايل أولاً.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!addr) {
+        errBox.textContent = 'برجاء كتابة تفاصيل العنوان (الشارع / العمارة / الدور).';
+        errBox.classList.remove('hidden');
+        return;
       }
 
-      if (calculatedNearest) {
-        document.getElementById('assignedBranchLabel').textContent = calculatedNearest.branch.name;
-        document.getElementById('zoneDistanceLabel').textContent =
-          'المسافة: ' + calculatedNearest.distanceKm + ' كم • ' +
-          (calculatedNearest.insideZone ? 'داخل زون التوصيل' : 'خارج الزون المعتاد (حساب خاص)');
-        document.getElementById('nearestBranchSummary').textContent =
-          'تم اختيار «' + calculatedNearest.branch.name + '» تلقائياً لأنه الأقرب لموقعك (' + calculatedNearest.distanceKm + ' كم).';
-      } else {
-        document.getElementById('assignedBranchLabel').textContent = r.name;
-        document.getElementById('zoneDistanceLabel').textContent = 'فعّل موقعك لحساب المسافة بدقة';
-        document.getElementById('nearestBranchSummary').textContent =
-          'الفرع المعروض حالياً: ' + r.name + ' (' + r.address + ') — اضغط "تحديد موقعي" لفرز الفروع حسب موقعك.';
-      }
+      customerProfile.name = name;
+      customerProfile.phone = phone;
+      customerProfile.areaLabel = areaLabel || 'لوكيشن العميل';
+      customerProfile.address = addr;
+      errBox.classList.add('hidden');
 
-      renderCategoryPills();
-      renderMenu();
+      closeCustomerModal();
+      updateTopLocationHeader();
+      renderStackedRestaurants();
       renderCartPanels();
-      renderCustomerOrderTracker();
+      showToast('تم حفظ العنوان واللوكيشن');
     }
 
-    function setOrderMode(mode) {
-      orderMode = mode;
-      document.getElementById('modeDeliveryBtn').className = mode === 'delivery'
-        ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white'
-        : 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-600';
-      document.getElementById('modePickupBtn').className = mode === 'pickup'
-        ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white'
-        : 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-600';
-      syncAllStorefront();
+    // Driver Portal (Username/Password + Live GPS + Mark Delivered)
+    function openDriverPortal() {
+      const m = document.getElementById('driverPortalModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      syncDriverPortalView();
     }
 
-    function renderCategoryPills() {
-      const activeCats = getActiveCategoryNames();
-      const mergedCats = ['الكل'].concat(activeCats);
-      if (selectedCategory !== 'الكل' && mergedCats.indexOf(selectedCategory) === -1) {
-        selectedCategory = 'الكل';
+    function closeDriverPortal() {
+      const m = document.getElementById('driverPortalModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function syncDriverPortalView() {
+      const loginBox = document.getElementById('driverLoginBox');
+      const consoleBox = document.getElementById('driverConsoleBox');
+      if (!currentDriver) {
+        loginBox.classList.remove('hidden');
+        consoleBox.classList.add('hidden');
+        return;
       }
-      const box = document.getElementById('categoryPills');
-      box.innerHTML = '';
-      mergedCats.forEach(function(cat) {
+      loginBox.classList.add('hidden');
+      consoleBox.classList.remove('hidden');
+
+      document.getElementById('activeDriverHeader').textContent = currentDriver.name + ' (@' + currentDriver.username + ') • ' + currentDriver.vehicle;
+      document.getElementById('activeDriverCoordsText').textContent = 'إحداثيات الطيار الحالية: ' + Number(currentDriver.lat || 31.18).toFixed(4) + ', ' + Number(currentDriver.lng || 29.88).toFixed(4);
+
+      const listEl = document.getElementById('driverAssignedOrdersList');
+      listEl.innerHTML = '';
+      if (!orders.length) {
+        listEl.innerHTML = '<div class="text-xs text-slate-500 bg-slate-50 rounded-2xl p-4 text-center">لا توجد طلبات مسندة حالياً.</div>';
+        return;
+      }
+
+      orders.forEach(function(o) {
+        const isDelivered = o.status === 'تم التوصيل';
+        const row = document.createElement('div');
+        row.className = 'border border-slate-200 rounded-2xl p-3.5 bg-slate-50 space-y-2 text-xs';
+        row.innerHTML =
+          '<div class="flex items-center justify-between font-black"><span>' + o.id + ' • ' + o.restaurantName + '</span><span class="px-2.5 py-0.5 rounded-full ' + (isDelivered ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800') + '">' + o.status + '</span></div>' +
+          '<div>العميل: <strong>' + o.customerName + '</strong> (' + o.customerPhone + ') • العنوان: <strong>' + o.customerAddress + '</strong></div>' +
+          '<div>' + o.itemsSummary + ' • الإجمالي: <strong>' + o.total + ' ج</strong> • الدفع: <strong>' + getPaymentLabel(o.paymentMethod) + '</strong></div>';
+
+        const btns = document.createElement('div');
+        btns.className = 'flex flex-wrap gap-2 pt-1';
+
+        const outBtn = document.createElement('button');
+        outBtn.type = 'button';
+        outBtn.className = 'px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold';
+        outBtn.textContent = 'تحرك للتوصيل (خرج مع الطيار)';
+        outBtn.addEventListener('click', function() {
+          o.status = 'خرج مع الطيار';
+          o.driverId = currentDriver.id;
+          currentDriver.status = 'في توصيلة';
+          currentDriver.lat = (Number(o.restLat || 31.2) + Number(o.custLat || 31.15)) / 2;
+          currentDriver.lng = (Number(o.restLng || 29.9) + Number(o.custLng || 29.82)) / 2;
+          syncDriverPortalView();
+          renderOrderTrackerAndMap();
+          renderPastOrders();
+          showToast('تم تحديث الحالة إلى "خرج مع الطيار"');
+        });
+
+        const deliverBtn = document.createElement('button');
+        deliverBtn.type = 'button';
+        deliverBtn.className = isDelivered
+          ? 'px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold cursor-default'
+          : 'px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black';
+        deliverBtn.textContent = isDelivered ? 'تم التسليم ✓' : 'تم التسليم';
+        deliverBtn.disabled = isDelivered;
+        deliverBtn.addEventListener('click', function() {
+          if (isDelivered) return;
+          o.status = 'تم التوصيل';
+          o.driverId = currentDriver.id;
+          currentDriver.status = 'متاح';
+          if (typeof o.custLat === 'number') {
+            currentDriver.lat = o.custLat;
+            currentDriver.lng = o.custLng;
+          }
+          syncDriverPortalView();
+          renderOrderTrackerAndMap();
+          renderPastOrders();
+          showToast('تم تأكيد التسليم بواسطة الطيار ' + currentDriver.name);
+        });
+
+        btns.appendChild(outBtn);
+        btns.appendChild(deliverBtn);
+        row.appendChild(btns);
+        listEl.appendChild(row);
+      });
+    }
+
+    function attemptDriverLogin() {
+      const u = (document.getElementById('driverLoginUser').value || '').trim();
+      const p = (document.getElementById('driverLoginPass').value || '').trim();
+      const drv = drivers.find(function(d) {
+        return (d.username || '').toLowerCase() === u.toLowerCase() && String(d.password || '') === p;
+      });
+      const errEl = document.getElementById('driverLoginError');
+      if (!drv) {
+        errEl.textContent = 'اسم المستخدم أو كلمة المرور الخاصة بالطيار غير صحيحة.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      currentDriver = drv;
+      updateTopLocationHeader();
+      syncDriverPortalView();
+      showToast('مرحباً ' + drv.name);
+    }
+
+    function driverUpdateGpsNow() {
+      if (!currentDriver) return;
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          function(pos) {
+            currentDriver.lat = pos.coords.latitude;
+            currentDriver.lng = pos.coords.longitude;
+            syncDriverPortalView();
+            renderOrderTrackerAndMap();
+            showToast('تم تحديث موقع الطيار الحي على الخريطة');
+          },
+          function() {
+            currentDriver.lat = Number(currentDriver.lat || 31.18) + 0.008;
+            currentDriver.lng = Number(currentDriver.lng || 29.88) - 0.012;
+            syncDriverPortalView();
+            renderOrderTrackerAndMap();
+            showToast('تم تحريك موقع الطيار وتحديث التتبع');
+          },
+          { enableHighAccuracy: true, timeout: 6000 }
+        );
+      }
+    }
+
+    // Banner Render
+    function renderBanner() {
+      document.getElementById('bannerTagBadge').textContent = bannerConfig.tag;
+      document.getElementById('bannerTitleText').textContent = bannerConfig.title;
+      document.getElementById('bannerSubText').textContent = bannerConfig.subtitle;
+      document.getElementById('bannerCtaBtn').textContent = bannerConfig.ctaText;
+      const img = document.getElementById('bannerImageEl');
+      img.src = bannerConfig.image || FALLBACK_IMG;
+      img.onerror = function() { this.src = FALLBACK_IMG; };
+    }
+
+    // Cuisine Types Render
+    function renderCuisineTypes() {
+      document.getElementById('activeCuisineLabel').textContent = selectedCuisine;
+      const row = document.getElementById('cuisineTypesRow');
+      row.innerHTML = '';
+      cuisineTypes.forEach(function(c) {
+        const isSel = selectedCuisine === c.name;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.textContent = cat;
-        btn.className = selectedCategory === cat
-          ? 'px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white'
-          : 'px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200';
+        btn.className = isSel
+          ? 'flex items-center gap-2 px-4 py-2 rounded-2xl bg-orange-600 text-white text-xs font-black whitespace-nowrap shadow-xs shrink-0'
+          : 'flex items-center gap-2 px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold whitespace-nowrap shrink-0';
+        btn.innerHTML = '<span>' + (c.icon || '🍽️') + '</span><span>' + c.name + '</span>';
         btn.addEventListener('click', function() {
-          selectedCategory = cat;
-          renderCategoryPills();
-          renderMenu();
+          selectedCuisine = c.name;
+          renderCuisineTypes();
+          renderStackedRestaurants();
         });
-        box.appendChild(btn);
+        row.appendChild(btn);
       });
     }
 
-    function renderMenu() {
+    // Stacked Restaurants Feed (Talabat Style with Rating Stars + Rating Count + Promo)
+    function renderStackedRestaurants() {
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const visibleItems = getVisibleStorefrontItems();
-      const filtered = visibleItems.filter(function(item) {
-        const matchCat = selectedCategory === 'الكل' || item.category === selectedCategory;
-        const matchText = !q || (item.name || '').toLowerCase().indexOf(q) !== -1 || (item.description || '').toLowerCase().indexOf(q) !== -1;
-        return matchCat && matchText;
+      sortMode = document.getElementById('sortRestaurantsSelect').value;
+
+      let list = restaurants.filter(function(r) {
+        const matchCuisine = selectedCuisine === 'الكل' || r.cuisine === selectedCuisine;
+        const matchSearch = !q ||
+          (r.name || '').toLowerCase().indexOf(q) !== -1 ||
+          (r.cuisine || '').toLowerCase().indexOf(q) !== -1 ||
+          (r.area || '').toLowerCase().indexOf(q) !== -1;
+        return matchCuisine && matchSearch;
+      });
+
+      list = list.slice().sort(function(a, b) {
+        const avgA = Number(getAvgRating(a));
+        const avgB = Number(getAvgRating(b));
+        if (sortMode === 'top_rated') {
+          if (avgB !== avgA) return avgB - avgA;
+          return (b.ratingCount || 0) - (a.ratingCount || 0);
+        }
+        if (sortMode === 'most_reviewed') {
+          return (b.ratingCount || 0) - (a.ratingCount || 0);
+        }
+        if (sortMode === 'nearest') {
+          const dA = getDistanceToCustomerKm(a);
+          const dB = getDistanceToCustomerKm(b);
+          if (dA !== null && dB !== null) return dA - dB;
+          return avgB - avgA;
+        }
+        return 0;
+      });
+
+      document.getElementById('restaurantsCountBadge').textContent = list.length + ' مطعم';
+      const box = document.getElementById('restaurantsStackedList');
+      box.innerHTML = '';
+
+      if (!list.length) {
+        box.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500">لا توجد مطاعم مطابقة للفلتر الحالي.</div>';
+        return;
+      }
+
+      list.forEach(function(r) {
+        const avg = getAvgRating(r);
+        const count = r.ratingCount || 0;
+        const distKm = getDistanceToCustomerKm(r);
+        const isSelected = r.id === selectedRestaurantId;
+
+        const card = document.createElement('div');
+        card.className = (isSelected ? 'border-2 border-orange-500 bg-orange-50/20 ' : 'border border-slate-200 bg-white hover:border-slate-300 ') +
+          'rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-3 cursor-pointer transition';
+
+        const left = document.createElement('div');
+        left.className = 'min-w-0 space-y-1';
+
+        const titleRow = document.createElement('div');
+        titleRow.className = 'flex items-center gap-2 flex-wrap';
+        titleRow.innerHTML = '<h4 class="font-black text-sm sm:text-base text-slate-900 truncate">' + r.name + '</h4>' +
+          '<span class="text-[11px] font-extrabold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg">' + r.cuisine + '</span>' +
+          (isSelected ? '<span class="text-[11px] font-black bg-orange-600 text-white px-2 py-0.5 rounded-lg">مفتوح</span>' : '');
+
+        const ratingRow = document.createElement('div');
+        ratingRow.className = 'flex items-center gap-1.5 text-xs font-extrabold text-slate-800';
+        ratingRow.innerHTML = '<span class="text-amber-500">★</span>' +
+          '<span>' + avg + '</span>' +
+          '<span class="text-slate-500 font-bold">(' + count + ' تقييم)</span>' +
+          '<span class="text-slate-300">•</span>' +
+          '<span class="text-slate-600 font-semibold">' + (r.deliveryEta || '35-50 دقيقة') + '</span>' +
+          '<span class="text-slate-300">•</span>' +
+          '<span class="text-slate-700 font-bold">' + r.baseDeliveryFee + ' ج</span>' +
+          (distKm !== null ? '<span class="text-emerald-700 font-extrabold">• ' + distKm + ' كم</span>' : '');
+
+        const promoRow = document.createElement('div');
+        promoRow.className = 'flex items-center gap-2 text-[11px]';
+        promoRow.innerHTML = '<span class="text-slate-500">' + r.area + '</span>' +
+          (r.promoBadge ? '<span class="bg-lime-100 text-lime-900 font-extrabold px-2 py-0.5 rounded-md">' + r.promoBadge + '</span>' : '');
+
+        left.appendChild(titleRow);
+        left.appendChild(ratingRow);
+        left.appendChild(promoRow);
+
+        const imgBox = document.createElement('div');
+        imgBox.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200';
+        const img = document.createElement('img');
+        img.src = r.image || FALLBACK_IMG;
+        img.alt = r.name;
+        img.className = 'w-full h-full object-cover';
+        img.onerror = function() { this.src = FALLBACK_IMG; };
+        imgBox.appendChild(img);
+
+        card.appendChild(left);
+        card.appendChild(imgBox);
+
+        card.addEventListener('click', function() {
+          selectedRestaurantId = r.id;
+          selectedMenuCategory = 'الكل';
+          const enabled = r.enabledPayments || ['cod'];
+          if (enabled.indexOf(selectedPaymentMethod) === -1) {
+            selectedPaymentMethod = enabled[0];
+          }
+          renderStackedRestaurants();
+          renderSelectedRestaurantMenu();
+          renderCartPanels();
+          document.getElementById('selectedRestaurantMenuBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        box.appendChild(card);
+      });
+    }
+
+    function getSelectedRestaurant() {
+      return restaurants.find(function(r) { return r.id === selectedRestaurantId; }) || restaurants[0];
+    }
+
+    function renderSelectedRestaurantMenu() {
+      const r = getSelectedRestaurant();
+      document.getElementById('activeRestMenuTitle').textContent = r.name + ' — ★ ' + getAvgRating(r) + ' (' + (r.ratingCount || 0) + ' تقييم)';
+      document.getElementById('activeRestMenuMeta').textContent = r.area + ' • توصيل ' + r.baseDeliveryFee + ' ج • ' + (r.deliveryEta || '35-50 دقيقة');
+
+      const payBadgesBox = document.getElementById('activeRestPaymentsBadge');
+      payBadgesBox.innerHTML = '';
+      (r.enabledPayments || ['cod']).forEach(function(pId) {
+        const sp = document.createElement('span');
+        sp.className = 'text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full';
+        sp.textContent = '✓ ' + getPaymentLabel(pId);
+        payBadgesBox.appendChild(sp);
+      });
+
+      const restItems = menuItems.filter(function(m) { return m.restaurantId === r.id; });
+      const cats = ['الكل'].concat(Array.from(new Set(restItems.map(function(m) { return m.category; }))));
+
+      const pillsBox = document.getElementById('menuCategoryPills');
+      pillsBox.innerHTML = '';
+      cats.forEach(function(cat) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = cat;
+        b.className = selectedMenuCategory === cat
+          ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-900 text-white whitespace-nowrap'
+          : 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 whitespace-nowrap';
+        b.addEventListener('click', function() {
+          selectedMenuCategory = cat;
+          renderSelectedRestaurantMenu();
+        });
+        pillsBox.appendChild(b);
+      });
+
+      const shownItems = restItems.filter(function(m) {
+        return selectedMenuCategory === 'الكل' || m.category === selectedMenuCategory;
       });
 
       const grid = document.getElementById('menuGrid');
       grid.innerHTML = '';
-      if (!filtered.length) {
-        grid.innerHTML = '<div class="sm:col-span-2 bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-500 text-sm">لا توجد أصناف ظاهرة حالياً في هذا القسم لهذا الفرع.</div>';
+      if (!shownItems.length) {
+        grid.innerHTML = '<div class="sm:col-span-2 text-center py-6 text-xs text-slate-500 bg-slate-50 rounded-2xl">لا توجد أصناف مضافة لهذا المطعم حالياً.</div>';
         return;
       }
 
-      filtered.forEach(function(item) {
-        const hasDiscount = item.discountPrice && Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.price);
-        const finalPrice = hasDiscount ? Number(item.discountPrice) : Number(item.price || 0);
+      shownItems.forEach(function(item) {
+        const hasDisc = item.discountPrice && Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.price);
+        const price = hasDisc ? Number(item.discountPrice) : Number(item.price || 0);
 
         const card = document.createElement('article');
-        card.className = 'bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col';
-
-        const imgWrap = document.createElement('div');
-        imgWrap.className = 'relative h-44 bg-slate-100';
-        const img = document.createElement('img');
-        img.src = item.image || FALLBACK_IMG;
-        img.alt = item.name;
-        img.className = 'w-full h-full object-cover';
-        img.onerror = function() { this.src = FALLBACK_IMG; };
-        imgWrap.appendChild(img);
-
-        if (hasDiscount) {
-          const badge = document.createElement('span');
-          badge.className = 'absolute top-3 right-3 bg-rose-600 text-white text-xs font-black px-2.5 py-1 rounded-full';
-          badge.textContent = 'عرض خاص';
-          imgWrap.appendChild(badge);
-        }
-
-        const catBadge = document.createElement('span');
-        catBadge.className = 'absolute bottom-3 left-3 bg-slate-950/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg';
-        catBadge.textContent = item.category;
-        imgWrap.appendChild(catBadge);
-
-        const body = document.createElement('div');
-        body.className = 'p-4 flex-1 flex flex-col justify-between gap-3';
-
-        const info = document.createElement('div');
-        info.innerHTML = '<h3 class="font-extrabold text-base text-slate-900">' + item.name + '</h3>' +
-          '<p class="text-xs text-slate-500 mt-1">' + (item.description || 'طازج ومعد خصيصاً عند الطلب') + '</p>';
-
-        const footer = document.createElement('div');
-        footer.className = 'flex items-center justify-between pt-2 border-t border-slate-100';
-
-        const priceBox = document.createElement('div');
-        priceBox.innerHTML = '<span class="text-base font-black text-slate-900">' + finalPrice + ' ج</span>' +
-          (hasDiscount ? '<span class="text-xs line-through text-slate-400 mr-1.5">' + item.price + ' ج</span>' : '');
-
-        const addBtn = document.createElement('button');
-        addBtn.type = 'button';
-        addBtn.className = 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold';
-        addBtn.textContent = 'إضافة للسلة +';
-        addBtn.addEventListener('click', function() { addToCart(item.id); });
-
-        footer.appendChild(priceBox);
-        footer.appendChild(addBtn);
-        body.appendChild(info);
-        body.appendChild(footer);
-        card.appendChild(imgWrap);
-        card.appendChild(body);
+        card.className = 'border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/50 flex flex-col justify-between';
+        card.innerHTML =
+          '<div class="h-36 bg-slate-100 relative">' +
+            '<img src="' + (item.image || FALLBACK_IMG) + '" alt="' + item.name + '" class="w-full h-full object-cover" onerror="this.src=\'' + FALLBACK_IMG + '\'" />' +
+            (hasDisc ? '<span class="absolute top-2 right-2 bg-orange-600 text-white text-[11px] font-black px-2 py-0.5 rounded-full">عرض</span>' : '') +
+          '</div>' +
+          '<div class="p-3.5 space-y-2">' +
+            '<div class="font-extrabold text-sm text-slate-900">' + item.name + '</div>' +
+            '<div class="text-xs text-slate-500">' + (item.description || '') + '</div>' +
+            '<div class="flex items-center justify-between pt-2 border-t border-slate-200/70">' +
+              '<div><span class="font-black text-sm text-slate-900">' + price + ' ج</span>' + (hasDisc ? '<span class="text-xs line-through text-slate-400 mr-1">' + item.price + ' ج</span>' : '') + '</div>' +
+              '<button type="button" data-add-item="' + item.id + '" class="add-cart-btn px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">أضف للسلة +</button>' +
+            '</div>' +
+          '</div>';
         grid.appendChild(card);
+      });
+
+      document.querySelectorAll('.add-cart-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { addToCart(btn.getAttribute('data-add-item')); });
       });
     }
 
+    // Customer Past Orders + Reorder ("اطلب مجددا") with live price updates
+    function renderPastOrders() {
+      const box = document.getElementById('pastOrdersList');
+      document.getElementById('pastOrdersCountBadge').textContent = orders.length + ' طلب';
+      box.innerHTML = '';
+
+      if (!orders.length) {
+        box.innerHTML = '<div class="text-xs text-slate-400 text-center py-5 bg-slate-50 rounded-2xl">لا توجد طلبات سابقة بعد.</div>';
+        return;
+      }
+
+      orders.forEach(function(o) {
+        const restObj = restaurants.find(function(r) { return r.id === o.restaurantId; });
+        const currentFee = restObj ? Number(restObj.baseDeliveryFee || 20) : 20;
+        const orderItems = Array.isArray(o.items) && o.items.length
+          ? o.items
+          : [{ itemId: null, name: o.itemsSummary, qty: 1, priceAtOrder: Number(o.total || 0) - currentFee }];
+
+        const updatedSubtotal = orderItems.reduce(function(sum, it) {
+          return sum + getEffectiveItemPrice(it.itemId, it.priceAtOrder) * Number(it.qty || 1);
+        }, 0);
+        const updatedTotal = updatedSubtotal + currentFee;
+        const priceChanged = updatedTotal !== Number(o.total || 0);
+
+        const card = document.createElement('div');
+        card.className = 'border border-slate-200 rounded-2xl p-3.5 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        card.innerHTML =
+          '<div class="space-y-1 text-xs min-w-0">' +
+            '<div class="flex items-center gap-2 flex-wrap">' +
+              '<span class="font-black text-sm text-slate-900">' + o.restaurantName + '</span>' +
+              '<span class="text-[11px] font-bold text-slate-500">#' + o.id + '</span>' +
+              '<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ' + (o.status === 'تم التوصيل' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + '">' + o.status + '</span>' +
+            '</div>' +
+            '<div class="text-slate-600 truncate">' + o.itemsSummary + '</div>' +
+            '<div class="font-extrabold text-slate-800">السعر الحالي بعد التحديث: <span class="text-orange-600">' + updatedTotal + ' جنيه</span>' +
+              (priceChanged ? ' <span class="text-[11px] text-emerald-700 font-bold">(كان ' + o.total + ' ج — تم تحديث السعر)</span>' : '') +
+            '</div>' +
+          '</div>';
+
+        const reorderBtn = document.createElement('button');
+        reorderBtn.type = 'button';
+        reorderBtn.className = 'px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black shrink-0';
+        reorderBtn.textContent = 'اطلب مجدداً';
+        reorderBtn.addEventListener('click', function() {
+          selectedRestaurantId = o.restaurantId;
+          cart = orderItems.map(function(it, idx) {
+            return {
+              id: it.itemId || ('reorder_' + o.id + '_' + idx),
+              restaurantId: o.restaurantId,
+              name: it.name,
+              price: getEffectiveItemPrice(it.itemId, it.priceAtOrder),
+              qty: Number(it.qty || 1)
+            };
+          });
+          renderStackedRestaurants();
+          renderSelectedRestaurantMenu();
+          renderCartPanels();
+          openCartDrawer();
+          showToast('تم تحميل الطلب بالسعر المحدث (' + updatedTotal + ' جنيه)');
+        });
+
+        card.appendChild(reorderBtn);
+        box.appendChild(card);
+      });
+    }
+
+    // Cart & Order Checkout (with Per-Restaurant Payment Method Selection)
     function addToCart(id) {
       const item = menuItems.find(function(m) { return String(m.id) === String(id); });
       if (!item) return;
-      const hasDiscount = item.discountPrice && Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.price);
-      const price = hasDiscount ? Number(item.discountPrice) : Number(item.price || 0);
+      const price = getEffectiveItemPrice(item.id, item.price);
       const existing = cart.find(function(c) { return String(c.id) === String(item.id); });
-      if (existing) existing.qty += 1;
-      else cart.push({ id: item.id, name: item.name, price: price, qty: 1 });
+      if (existing) {
+        existing.qty += 1;
+        existing.price = price;
+      } else {
+        cart.push({ id: item.id, restaurantId: item.restaurantId, name: item.name, price: price, qty: 1 });
+      }
       renderCartPanels();
-      showToast('تمت إضافة "' + item.name + '" للسلة');
+      showToast('تمت إضافة "' + item.name + '"');
     }
 
     function changeQty(id, delta) {
@@ -803,64 +1349,73 @@
       renderCartPanels();
     }
 
-    function getCurrentDeliveryFee() {
-      if (!cart.length || orderMode !== 'delivery') return 0;
-      if (calculatedNearest) return Number(calculatedNearest.deliveryFee);
-      const r = getActiveRestaurant();
-      return Number(r.baseDeliveryFee || 20);
-    }
-
     function buildCartHtml() {
-      const r = getActiveRestaurant();
+      const r = getSelectedRestaurant();
       const subtotal = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
-      const deliveryFee = getCurrentDeliveryFee();
-      const total = subtotal + deliveryFee;
+      const fee = cart.length ? Number(r.baseDeliveryFee || 20) : 0;
+      const total = subtotal + fee;
+
+      const enabledPayments = r.enabledPayments && r.enabledPayments.length ? r.enabledPayments : ['cod'];
+      if (enabledPayments.indexOf(selectedPaymentMethod) === -1) {
+        selectedPaymentMethod = enabledPayments[0];
+      }
 
       const listHtml = !cart.length
         ? '<div class="text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">السلة فارغة — اختر أصنافاً من المنيو</div>'
         : cart.map(function(c) {
-            return (
-              '<div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-none">' +
-                '<div class="min-w-0"><div class="text-xs font-extrabold text-slate-800 truncate">' + c.name + '</div><div class="text-[11px] text-slate-500">' + c.price + ' ج</div></div>' +
-                '<div class="flex items-center gap-1.5 shrink-0">' +
-                  '<button type="button" data-qty-id="' + c.id + '" data-delta="-1" class="qty-btn w-6 h-6 rounded-lg bg-slate-100 font-bold text-xs">-</button>' +
-                  '<span class="text-xs font-black w-5 text-center">' + c.qty + '</span>' +
-                  '<button type="button" data-qty-id="' + c.id + '" data-delta="1" class="qty-btn w-6 h-6 rounded-lg bg-slate-100 font-bold text-xs">+</button>' +
-                  '<span class="text-xs font-black text-slate-900 w-14 text-left">' + (c.price * c.qty) + ' ج</span>' +
-                '</div>' +
-              '</div>'
-            );
+            return '<div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-none">' +
+              '<div class="min-w-0"><div class="text-xs font-extrabold text-slate-800 truncate">' + c.name + '</div><div class="text-[11px] text-slate-500">' + c.price + ' ج</div></div>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<button type="button" data-qty-id="' + c.id + '" data-delta="-1" class="qty-btn w-6 h-6 rounded-lg bg-slate-100 font-bold text-xs">-</button>' +
+                '<span class="text-xs font-black w-5 text-center">' + c.qty + '</span>' +
+                '<button type="button" data-qty-id="' + c.id + '" data-delta="1" class="qty-btn w-6 h-6 rounded-lg bg-slate-100 font-bold text-xs">+</button>' +
+                '<span class="text-xs font-black text-slate-900 w-14 text-left">' + (c.price * c.qty) + ' ج</span>' +
+              '</div></div>';
           }).join('');
 
-      const customerStatusBanner = (customerProfile.name && customerProfile.phone)
+      const addrInfo = (customerProfile.locationEnabled && customerProfile.address)
         ? '<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-950 flex items-center justify-between gap-2">' +
-            '<div><strong>' + customerProfile.name + '</strong> • ' + customerProfile.phone + '<br/>' +
-            '<span class="text-[11px] text-emerald-700">' + (customerProfile.locationVerified ? 'الموقع مفعّل • الفرع الأقرب: ' + r.name : 'الموقع غير مفعّل بعد') + '</span></div>' +
-            '<button type="button" class="edit-cust-btn px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-[11px] font-extrabold shrink-0">تعديل</button>' +
+            '<div class="min-w-0"><strong>' + (customerProfile.name || 'العميل') + '</strong> • ' + (customerProfile.areaLabel || 'لوكيشن مفعّل') + '<br/><span class="text-[11px] text-emerald-800 truncate block">' + customerProfile.address + '</span></div>' +
+            '<button type="button" class="open-cust-btn px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-[11px] font-extrabold shrink-0">تغيير</button>' +
           '</div>'
         : '<div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-950 flex items-center justify-between gap-2">' +
-            '<span>يلزم تسجيل الاسم والتليفون وفتح الموقع قبل إتمام الطلب.</span>' +
-            '<button type="button" class="edit-cust-btn px-3 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-extrabold shrink-0">تسجيل وفتح الموقع</button>' +
+            '<span>يلزم فتح اللوكيشن وكتابة تفاصيل العنوان قبل الطلب.</span>' +
+            '<button type="button" class="open-cust-btn px-3 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-extrabold shrink-0">تحديد اللوكيشن</button>' +
           '</div>';
 
-      return (
-        '<div class="max-h-48 overflow-y-auto">' + listHtml + '</div>' +
-        customerStatusBanner +
+      const payOptionsHtml = enabledPayments.map(function(pId) {
+        const active = selectedPaymentMethod === pId;
+        return '<button type="button" data-pay-method="' + pId + '" class="pay-method-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold border text-right ' +
+          (active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200') + '">' +
+          getPaymentLabel(pId) + '</button>';
+      }).join('');
+
+      const walletInfoHtml = r.walletNumber
+        ? '<div class="text-[11px] text-slate-600 bg-white border border-slate-200 rounded-xl p-2">بيانات الدفع للمطعم: <strong>' + r.walletNumber + '</strong>' + (r.paymentNote ? ' • ' + r.paymentNote : '') + '</div>'
+        : '';
+
+      return '<div class="max-h-40 overflow-y-auto">' + listHtml + '</div>' +
+        addrInfo +
+        '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">' +
+          '<div class="text-xs font-black text-slate-900">طريقة الدفع (المفعّلة في ' + r.name + ')</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">' + payOptionsHtml + '</div>' +
+          walletInfoHtml +
+        '</div>' +
         '<div class="checkout-error hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></div>' +
         '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1 text-xs">' +
-          '<div class="flex justify-between"><span>الفرع المنفّذ:</span><span class="font-extrabold">' + r.name + '</span></div>' +
+          '<div class="flex justify-between"><span>المطعم:</span><span class="font-extrabold">' + r.name + '</span></div>' +
           '<div class="flex justify-between"><span>قيمة الأصناف:</span><span class="font-bold">' + subtotal + ' جنيه</span></div>' +
-          '<div class="flex justify-between"><span>التوصيل:</span><span class="font-bold">' + deliveryFee + ' جنيه</span></div>' +
+          '<div class="flex justify-between"><span>التوصيل:</span><span class="font-bold">' + fee + ' جنيه</span></div>' +
           '<div class="flex justify-between text-sm font-black pt-1 border-t border-slate-200"><span>الإجمالي:</span><span>' + total + ' جنيه</span></div>' +
         '</div>' +
-        '<button type="button" class="submit-order-btn w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black">تأكيد الطلب الآن</button>'
-      );
+        '<button type="button" class="submit-order-btn w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black">تأكيد الطلب وبدء التتبع</button>';
     }
 
     function renderCartPanels() {
+      const r = getSelectedRestaurant();
       const subtotal = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
-      const deliveryFee = getCurrentDeliveryFee();
-      const total = subtotal + deliveryFee;
+      const fee = cart.length ? Number(r.baseDeliveryFee || 20) : 0;
+      const total = subtotal + fee;
       const count = cart.reduce(function(s, i) { return s + i.qty; }, 0);
 
       document.getElementById('headerCartBadge').textContent = count;
@@ -872,12 +1427,16 @@
       if (modalBody) modalBody.innerHTML = buildCartHtml();
 
       document.querySelectorAll('.qty-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          changeQty(btn.getAttribute('data-qty-id'), Number(btn.getAttribute('data-delta')));
-        });
+        btn.addEventListener('click', function() { changeQty(btn.getAttribute('data-qty-id'), Number(btn.getAttribute('data-delta'))); });
       });
-      document.querySelectorAll('.edit-cust-btn').forEach(function(btn) {
-        btn.addEventListener('click', openCustomerAuthModal);
+      document.querySelectorAll('.open-cust-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { openCustomerModal(true); });
+      });
+      document.querySelectorAll('.pay-method-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          selectedPaymentMethod = btn.getAttribute('data-pay-method');
+          renderCartPanels();
+        });
       });
       document.querySelectorAll('.submit-order-btn').forEach(function(btn) {
         btn.addEventListener('click', function(e) { submitOrderAction(e.target.parentElement); });
@@ -897,118 +1456,59 @@
       m.classList.remove('flex');
     }
 
-    function openCustomerAuthModal() {
-      document.getElementById('regCustName').value = customerProfile.name || '';
-      document.getElementById('regCustPhone').value = customerProfile.phone || '';
-      document.getElementById('regCustAddr').value = customerProfile.address || '';
-      document.getElementById('custAuthError').classList.add('hidden');
-      const m = document.getElementById('customerAuthModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      if (!customerProfile.locationVerified) {
-        requestCustomerGPS();
-      }
-    }
-
-    function closeCustomerAuthModal() {
-      const m = document.getElementById('customerAuthModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function saveCustomerProfile() {
-      const name = (document.getElementById('regCustName').value || '').trim();
-      const phone = (document.getElementById('regCustPhone').value || '').trim();
-      const addr = (document.getElementById('regCustAddr').value || '').trim();
-      const errBox = document.getElementById('custAuthError');
-
-      if (!name || !phone) {
-        errBox.textContent = 'برجاء إدخال الاسم ورقم التليفون.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-      if (!customerProfile.locationVerified || typeof customerProfile.lat !== 'number') {
-        errBox.textContent = 'برجاء الضغط على "فتح الموقع الآن" أو تحديد موقعك على الخريطة أولاً.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      customerProfile.name = name;
-      customerProfile.phone = phone;
-      customerProfile.address = addr || 'موقع GPS محدد على الخريطة';
-      errBox.classList.add('hidden');
-      closeCustomerAuthModal();
-      syncAllStorefront();
-      showToast('تم تسجيل بياناتك وتحديد الفرع الأقرب تلقائياً');
-    }
-
-    // Enforce customer registration + location permission before placing order
     function submitOrderAction(parentContainer) {
       const errBox = parentContainer ? parentContainer.querySelector('.checkout-error') : null;
       const setErr = function(msg) {
-        if (errBox) {
-          errBox.textContent = msg;
-          errBox.classList.remove('hidden');
-        } else {
-          showToast(msg);
-        }
+        if (errBox) { errBox.textContent = msg; errBox.classList.remove('hidden'); }
+        else showToast(msg);
       };
       if (errBox) errBox.classList.add('hidden');
 
-      if (!cart.length) {
-        setErr('أضف صنفاً أولاً إلى السلة.');
+      if (!cart.length) { setErr('أضف صنفاً أولاً للسلة.'); return; }
+      if (!customerProfile.locationEnabled || !customerProfile.address || !customerProfile.name) {
+        setErr('برجاء استكمال بياناتك وتفعيل اللوكيشن وتفاصيل العنوان أولاً...');
+        openCustomerModal(!customerProfile.locationEnabled);
         return;
       }
 
-      if (!customerProfile.name || !customerProfile.phone) {
-        setErr('يجب تسجيل الاسم ورقم التليفون أولاً — جاري فتح نافذة التسجيل...');
-        openCustomerAuthModal();
-        return;
-      }
-
-      if (!customerProfile.locationVerified || typeof customerProfile.lat !== 'number') {
-        setErr('يجب فتح الموقع (GPS) أولاً لتحديد الفرع الأقرب وحساب الزون.');
-        requestCustomerGPS(function() {
-          showToast('تم تحديد موقعك! اضغط "تأكيد الطلب الآن" لإتمام الطلب');
-        });
-        return;
-      }
-
-      const branchEval = evaluateNearestBranch(customerProfile.lat, customerProfile.lng) || {
-        branch: getActiveRestaurant(),
-        distanceKm: 1.5,
-        insideZone: true,
-        deliveryFee: Number(getActiveRestaurant().baseDeliveryFee || 20)
-      };
-
+      const r = getSelectedRestaurant();
       const subtotal = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
-      const deliveryFee = orderMode === 'delivery' ? Number(branchEval.deliveryFee) : 0;
-      const itemsSummary = cart.map(function(i) { return i.name + ' ×' + i.qty; }).join('، ');
+      const fee = Number(r.baseDeliveryFee || 20);
+      const summary = cart.map(function(i) { return i.name + ' ×' + i.qty; }).join('، ');
+      const assignedDriver = drivers[0];
 
       const newOrder = {
         id: 'ORD-' + (orders.length + 101),
-        restaurantId: branchEval.branch.id,
-        restaurantName: branchEval.branch.name,
-        distanceKm: branchEval.distanceKm,
-        insideZone: branchEval.insideZone,
+        restaurantId: r.id,
+        restaurantName: r.name,
+        restLat: Number(r.lat || 31.2),
+        restLng: Number(r.lng || 29.9),
+        custLat: customerProfile.lat,
+        custLng: customerProfile.lng,
         customerName: customerProfile.name,
         customerPhone: customerProfile.phone,
         customerAddress: customerProfile.address,
-        itemsSummary: itemsSummary,
-        driverId: '',
-        total: subtotal + deliveryFee,
-        status: 'تم استلام الطلب'
+        items: cart.map(function(c) { return { itemId: c.id, name: c.name, qty: c.qty, priceAtOrder: c.price }; }),
+        itemsSummary: summary,
+        driverId: assignedDriver ? assignedDriver.id : '',
+        paymentMethod: selectedPaymentMethod,
+        total: subtotal + fee,
+        status: 'تم استلام الطلب',
+        rated: false
       };
 
       orders.unshift(newOrder);
       cart = [];
       closeCartDrawer();
       renderCartPanels();
-      renderCustomerOrderTracker();
-      showToast('تم إرسال طلبك ' + newOrder.id + ' إلى ' + newOrder.restaurantName);
+      renderPastOrders();
+      renderOrderTrackerAndMap();
+      document.getElementById('orderTrackerCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('تم إرسال طلبك ' + newOrder.id + ' وتم استدعاء الطيار (' + (assignedDriver ? assignedDriver.username : 'طيار') + ')');
     }
 
-    function renderCustomerOrderTracker() {
+    // Order Tracker + Map (Shown ONLY in tracking!) + Post-Delivery Rating
+    function renderOrderTrackerAndMap() {
       const card = document.getElementById('orderTrackerCard');
       if (!orders.length) {
         card.classList.add('hidden');
@@ -1020,9 +1520,8 @@
       const stages = ['تم استلام الطلب', 'جاري التحضير', 'خرج مع الطيار', 'تم التوصيل'];
       const activeIdx = Math.max(0, stages.indexOf(latest.status));
 
-      document.getElementById('trackerTitle').textContent = 'متابعة الأوردر #' + latest.id + ' • ' + latest.restaurantName;
-      document.getElementById('trackerSubtitle').textContent =
-        'العميل: ' + latest.customerName + ' (' + latest.customerPhone + ') • المسافة: ' + latest.distanceKm + ' كم • ' + latest.itemsSummary;
+      document.getElementById('trackerTitle').textContent = 'تتبع الأوردر #' + latest.id + ' • ' + latest.restaurantName;
+      document.getElementById('trackerSubtitle').textContent = 'العميل: ' + latest.customerName + ' • العنوان: ' + latest.customerAddress + ' • الدفع: ' + getPaymentLabel(latest.paymentMethod) + ' • ' + latest.itemsSummary;
       document.getElementById('trackerStageBadge').textContent = latest.status;
       document.getElementById('trackerTotal').textContent = latest.total + ' جنيه';
 
@@ -1030,29 +1529,119 @@
       stepsBar.innerHTML = '';
       stages.forEach(function(st, idx) {
         const done = idx <= activeIdx;
-        const stepDiv = document.createElement('div');
-        stepDiv.className = done
-          ? 'rounded-xl p-2.5 bg-emerald-600 text-white font-extrabold text-center'
-          : 'rounded-xl p-2.5 bg-slate-100 text-slate-400 font-bold text-center';
-        stepDiv.textContent = (idx + 1) + '. ' + st;
-        stepsBar.appendChild(stepDiv);
+        const d = document.createElement('div');
+        d.className = done
+          ? 'rounded-xl p-2 bg-emerald-600 text-white font-extrabold text-center'
+          : 'rounded-xl p-2 bg-slate-100 text-slate-400 font-bold text-center';
+        d.textContent = (idx + 1) + '. ' + st;
+        stepsBar.appendChild(d);
       });
 
-      const drv = drivers.find(function(d) { return d.id === latest.driverId; });
-      const drvBox = document.getElementById('trackerDriverInfo');
-      if (drv) {
-        drvBox.textContent = 'الطيار المعين للأوردر: ' + drv.name + ' • موبايل: ' + drv.phone + ' (' + drv.vehicle + ')';
+      const drv = drivers.find(function(x) { return x.id === latest.driverId; });
+      document.getElementById('trackerDriverInfo').textContent = drv
+        ? ('الطيار: ' + drv.name + ' (يوزر: ' + drv.username + ') • ★ ' + getAvgRating(drv))
+        : 'جاري تجهيز الطلب وتعيين الطيار';
+
+      renderTrackingMapIfActive();
+
+      const ratingBox = document.getElementById('ratingPromptBox');
+      const ratedBadge = document.getElementById('alreadyRatedBadge');
+      if (latest.status === 'تم التوصيل') {
+        ratingBox.classList.remove('hidden');
+        if (latest.rated) ratedBadge.classList.remove('hidden');
+        else ratedBadge.classList.add('hidden');
       } else {
-        drvBox.textContent = 'حالة الطيار: جاري تجهيز الطلب وتعيين طيار من الفرع الأقرب (' + latest.restaurantName + ').';
+        ratingBox.classList.add('hidden');
       }
     }
 
-    // Admin Login & Strict Permission Enforcement
-    function openAdminAccess() {
-      if (currentUser) {
-        openOwnerPanel();
-        return;
+    function renderTrackingMapIfActive() {
+      if (!orders.length || typeof L === 'undefined') return;
+      const latest = orders[0];
+      const mapEl = document.getElementById('trackingMap');
+      if (!mapEl) return;
+
+      if (!trackingMap) {
+        trackingMap = L.map('trackingMap').setView([latest.restLat, latest.restLng], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(trackingMap);
       }
+
+      setTimeout(function() { trackingMap.invalidateSize(); }, 100);
+
+      if (trackRestMarker) trackingMap.removeLayer(trackRestMarker);
+      if (trackCustMarker) trackingMap.removeLayer(trackCustMarker);
+      if (trackDriverMarker) trackingMap.removeLayer(trackDriverMarker);
+      if (trackRouteLine) trackingMap.removeLayer(trackRouteLine);
+
+      trackRestMarker = L.circleMarker([latest.restLat, latest.restLng], {
+        radius: 9, color: '#ea580c', fillColor: '#ea580c', fillOpacity: 0.9
+      }).addTo(trackingMap).bindPopup('المطعم: ' + latest.restaurantName);
+
+      trackCustMarker = L.marker([latest.custLat, latest.custLng]).addTo(trackingMap).bindPopup('موقع التوصيل: ' + latest.customerAddress);
+
+      const drvObj = drivers.find(function(d) { return d.id === latest.driverId; });
+      const midLat = (latest.restLat + latest.custLat) / 2;
+      const midLng = (latest.restLng + latest.custLng) / 2;
+      const drvPos = latest.status === 'تم التوصيل'
+        ? [latest.custLat, latest.custLng]
+        : (drvObj && typeof drvObj.lat === 'number' && latest.status === 'خرج مع الطيار'
+            ? [drvObj.lat, drvObj.lng]
+            : (latest.status === 'خرج مع الطيار' ? [midLat, midLng] : [latest.restLat, latest.restLng]));
+
+      trackDriverMarker = L.circleMarker(drvPos, {
+        radius: 8, color: '#059669', fillColor: '#10b981', fillOpacity: 0.95
+      }).addTo(trackingMap).bindPopup('موقع الطيار الحالي');
+
+      trackRouteLine = L.polyline([[latest.restLat, latest.restLng], drvPos, [latest.custLat, latest.custLng]], {
+        color: '#059669', weight: 3, dashArray: '6 6'
+      }).addTo(trackingMap);
+
+      trackingMap.fitBounds([[latest.restLat, latest.restLng], [latest.custLat, latest.custLng]], { padding: [25, 25], maxZoom: 14 });
+    }
+
+    // Submit Rating for Restaurant + Delivery Driver
+    function submitOrderRating() {
+      if (!orders.length) return;
+      const latest = orders[0];
+      const restStars = Number(document.getElementById('rateRestStars').value || 5);
+      const drvStars = Number(document.getElementById('rateDriverStars').value || 5);
+      const comment = (document.getElementById('rateCommentInput').value || '').trim();
+
+      const restObj = restaurants.find(function(r) { return r.id === latest.restaurantId; });
+      if (restObj) {
+        restObj.ratingSum = Number(restObj.ratingSum || 0) + restStars;
+        restObj.ratingCount = Number(restObj.ratingCount || 0) + 1;
+      }
+
+      const drvObj = drivers.find(function(d) { return d.id === latest.driverId; }) || drivers[0];
+      if (drvObj) {
+        drvObj.ratingSum = Number(drvObj.ratingSum || 0) + drvStars;
+        drvObj.ratingCount = Number(drvObj.ratingCount || 0) + 1;
+      }
+
+      latest.rated = true;
+      ratingsLog.unshift({
+        orderId: latest.id,
+        restaurantName: latest.restaurantName,
+        restStars: restStars,
+        driverName: drvObj ? drvObj.name : 'طيار',
+        drvStars: drvStars,
+        comment: comment
+      });
+
+      document.getElementById('rateCommentInput').value = '';
+      renderStackedRestaurants();
+      renderSelectedRestaurantMenu();
+      renderOrderTrackerAndMap();
+      showToast('شكراً لتقييمك! تم تحديث تقييم المطعم والطيار والتقرير');
+    }
+
+    // Admin Login & Granular Permissions
+    function openAdminAccess() {
+      if (currentUser) { openOwnerPanel(); return; }
       document.getElementById('loginErrorMsg').classList.add('hidden');
       document.getElementById('loginUsername').value = '';
       document.getElementById('loginPassword').value = '';
@@ -1080,14 +1669,9 @@
         return;
       }
       currentUser = found;
-      if (found.restaurantScope && found.restaurantScope !== 'ALL') {
-        activeRestaurantId = found.restaurantScope;
-        calculatedNearest = null;
-        syncAllStorefront();
-      }
       closeAdminLogin();
       openOwnerPanel();
-      showToast('تم الدخول بحساب: ' + found.fullName);
+      showToast('مرحباً ' + found.fullName);
     }
 
     function logoutAdmin() {
@@ -1096,36 +1680,28 @@
       showToast('تم تسجيل الخروج');
     }
 
-    function userHasPerm(permKey) {
-      if (!currentUser) return false;
-      return Array.isArray(currentUser.permissions) && currentUser.permissions.indexOf(permKey) !== -1;
+    function userHasPerm(key) {
+      return currentUser && Array.isArray(currentUser.permissions) && currentUser.permissions.indexOf(key) !== -1;
     }
 
     function openOwnerPanel() {
       if (!currentUser) return;
-      const allowedTabs = ALL_PERMS.filter(function(p) { return userHasPerm(p); });
-      if (!allowedTabs.length) {
-        showToast('لا توجد صلاحيات مفعلة لهذا الحساب');
-        return;
-      }
+      const allowed = ALL_PERMS.filter(function(p) { return userHasPerm(p); });
+      if (!allowed.length) { showToast('لا توجد صلاحيات مفعلة لهذا الحساب'); return; }
 
       document.getElementById('currentSessionBadge').textContent = currentUser.fullName + ' (@' + currentUser.username + ')';
-      document.getElementById('permissionSummaryText').textContent =
-        'الصلاحيات المسموحة: ' + allowedTabs.map(function(p) { return PERM_LABELS[p]; }).join(' • ');
+      document.getElementById('permissionSummaryText').textContent = 'الصلاحيات: ' + allowed.map(function(p) { return PERM_LABELS[p]; }).join(' • ');
 
       document.querySelectorAll('.admin-tab-btn').forEach(function(btn) {
         const perm = btn.getAttribute('data-perm');
-        if (userHasPerm(perm)) {
-          btn.classList.remove('hidden');
-        } else {
-          btn.classList.add('hidden');
-        }
+        if (userHasPerm(perm)) btn.classList.remove('hidden');
+        else btn.classList.add('hidden');
       });
 
       const m = document.getElementById('ownerDrawerModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
-      switchOwnerTab(allowedTabs[0]);
+      switchOwnerTab(allowed[0]);
     }
 
     function closeOwnerPanel() {
@@ -1135,500 +1711,299 @@
     }
 
     function switchOwnerTab(tab) {
-      if (!userHasPerm(tab)) {
-        showToast('ليس لديك صلاحية الدخول إلى هذا القسم');
-        return;
-      }
+      if (!userHasPerm(tab)) { showToast('ليس لديك صلاحية لهذا القسم'); return; }
       document.querySelectorAll('.admin-pane').forEach(function(p) { p.classList.add('hidden'); });
       document.querySelectorAll('.admin-tab-btn').forEach(function(b) {
         b.className = b.className.replace('bg-slate-900 text-white', 'bg-slate-100 text-slate-700');
       });
-
       document.getElementById('pane-' + tab).classList.remove('hidden');
       const activeBtn = document.querySelector('.admin-tab-btn[data-tab="' + tab + '"]');
-      if (activeBtn) {
-        activeBtn.className = activeBtn.className.replace('bg-slate-100 text-slate-700', 'bg-slate-900 text-white');
-      }
+      if (activeBtn) activeBtn.className = activeBtn.className.replace('bg-slate-100 text-slate-700', 'bg-slate-900 text-white');
 
+      if (tab === 'banner') renderAdminBannerTab();
       if (tab === 'menu') renderAdminMenuTab();
       if (tab === 'orders') renderAdminOrdersTab();
       if (tab === 'restaurants') renderAdminRestaurantsTab();
-      if (tab === 'vendors') renderAdminVendorsUsersTab();
+      if (tab === 'vendors') renderAdminUsersTab();
       if (tab === 'drivers') renderAdminDriversTab();
       if (tab === 'reports') renderReportsTab();
     }
 
-    // Tab 1: Categories & Items
-    function renderAdminMenuTab() {
-      const catBox = document.getElementById('adminCategoriesList');
-      catBox.innerHTML = '';
-      categories.forEach(function(cat) {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2.5';
+    function renderAdminBannerTab() {
+      document.getElementById('editBannerTag').value = bannerConfig.tag;
+      document.getElementById('editBannerTitle').value = bannerConfig.title;
+      document.getElementById('editBannerSub').value = bannerConfig.subtitle;
+      document.getElementById('editBannerImg').value = bannerConfig.image;
 
-        const left = document.createElement('div');
-        left.innerHTML = '<div class="text-xs font-extrabold text-slate-900">' + cat.name + '</div>' +
-          '<div class="text-[11px] font-bold ' + (cat.active ? 'text-emerald-600' : 'text-slate-400') + '">' + (cat.active ? 'مفعل للعملاء' : 'مخفي عن العملاء') + '</div>';
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = cat.active
-          ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900'
-          : 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white';
-        btn.textContent = cat.active ? 'إخفاء' : 'تفعيل';
-        btn.addEventListener('click', function() {
-          cat.active = !cat.active;
-          renderCategoryPills();
-          renderMenu();
-          renderAdminMenuTab();
-          showToast(cat.active ? 'تم تفعيل قسم ' + cat.name : 'تم إخفاء قسم ' + cat.name);
-        });
-
-        row.appendChild(left);
-        row.appendChild(btn);
-        catBox.appendChild(row);
+      const list = document.getElementById('adminCuisinesList');
+      list.innerHTML = '';
+      cuisineTypes.forEach(function(c) {
+        const chip = document.createElement('span');
+        chip.className = 'px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold';
+        chip.textContent = (c.icon || '') + ' ' + c.name;
+        list.appendChild(chip);
       });
+    }
 
-      const select = document.getElementById('newItemCatSelect');
-      select.innerHTML = '';
-      categories.forEach(function(cat) {
+    function saveBannerConfig() {
+      bannerConfig.tag = (document.getElementById('editBannerTag').value || '').trim() || bannerConfig.tag;
+      bannerConfig.title = (document.getElementById('editBannerTitle').value || '').trim() || bannerConfig.title;
+      bannerConfig.subtitle = (document.getElementById('editBannerSub').value || '').trim() || bannerConfig.subtitle;
+      bannerConfig.image = (document.getElementById('editBannerImg').value || '').trim() || bannerConfig.image;
+      renderBanner();
+      showToast('تم تحديث البانر الإعلاني');
+    }
+
+    function addCuisineType() {
+      const name = (document.getElementById('newCuisineName').value || '').trim();
+      const icon = (document.getElementById('newCuisineIcon').value || '').trim() || '🍽️';
+      if (!name) { showToast('اكتب اسم نوع المطعم'); return; }
+      cuisineTypes.push({ id: 'c_' + Date.now(), name: name, icon: icon });
+      document.getElementById('newCuisineName').value = '';
+      document.getElementById('newCuisineIcon').value = '';
+      renderCuisineTypes();
+      renderAdminBannerTab();
+      showToast('تمت إضافة النوع "' + name + '"');
+    }
+
+    // Per-Restaurant Electronic Payment Configuration inside Restaurant Account
+    function renderRestPaymentEditor() {
+      const sel = document.getElementById('paymentRestSelector');
+      sel.innerHTML = '';
+      restaurants.forEach(function(r) {
         const opt = document.createElement('option');
-        opt.value = cat.name;
-        opt.textContent = cat.name + (cat.active ? '' : ' (مخفي)');
-        select.appendChild(opt);
+        opt.value = r.id;
+        opt.textContent = r.name;
+        if (r.id === selectedRestaurantId) opt.selected = true;
+        sel.appendChild(opt);
       });
 
-      const itemsList = document.getElementById('adminItemsManagerList');
-      itemsList.innerHTML = '';
-      const r = getActiveRestaurant();
-      const restItems = menuItems.filter(function(m) { return m.restaurantId === r.id; });
-      restItems.forEach(function(item) {
+      const r = restaurants.find(function(x) { return x.id === sel.value; }) || getSelectedRestaurant();
+      const enabled = r.enabledPayments || ['cod'];
+      document.getElementById('restWalletNumberInput').value = r.walletNumber || '';
+      document.getElementById('restPaymentNoteInput').value = r.paymentNote || '';
+
+      const box = document.getElementById('restPaymentMethodsBox');
+      box.innerHTML = '';
+      PAYMENT_METHODS_CATALOG.forEach(function(pm) {
+        const checked = enabled.indexOf(pm.id) !== -1;
+        const lbl = document.createElement('label');
+        lbl.className = 'flex items-center gap-2 bg-white border border-emerald-200 rounded-xl p-2.5 font-extrabold text-slate-800 cursor-pointer';
+        lbl.innerHTML = '<input type="checkbox" class="rest-pay-chk accent-emerald-600" value="' + pm.id + '" ' + (checked ? 'checked' : '') + ' /><span>' + pm.label + '</span>';
+        box.appendChild(lbl);
+      });
+    }
+
+    function saveRestPaymentEditor() {
+      const rId = document.getElementById('paymentRestSelector').value;
+      const r = restaurants.find(function(x) { return x.id === rId; });
+      if (!r) return;
+      const chosen = [];
+      document.querySelectorAll('.rest-pay-chk:checked').forEach(function(chk) { chosen.push(chk.value); });
+      r.enabledPayments = chosen.length ? chosen : ['cod'];
+      r.walletNumber = (document.getElementById('restWalletNumberInput').value || '').trim();
+      r.paymentNote = (document.getElementById('restPaymentNoteInput').value || '').trim();
+      renderSelectedRestaurantMenu();
+      renderCartPanels();
+      showToast('تم حفظ طرق الدفع الإلكترونية لحساب ' + r.name);
+    }
+
+    function renderAdminMenuTab() {
+      renderRestPaymentEditor();
+      const r = getSelectedRestaurant();
+      const box = document.getElementById('adminItemsManagerList');
+      box.innerHTML = '<div class="text-xs font-extrabold text-slate-700 mb-2">أصناف مطعم: ' + r.name + '</div>';
+      menuItems.filter(function(m) { return m.restaurantId === r.id; }).forEach(function(item) {
         const row = document.createElement('div');
-        row.className = 'flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5';
-        row.innerHTML = '<div class="text-xs sm:text-sm font-extrabold text-slate-900">' + item.name + ' <span class="text-rose-600">(' + item.category + ')</span> • ' + (item.discountPrice || item.price) + ' ج</div>';
-
-        const actions = document.createElement('div');
-        actions.className = 'flex items-center gap-2';
-
-        const visBtn = document.createElement('button');
-        visBtn.type = 'button';
-        visBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-200';
-        visBtn.textContent = item.visible !== false ? 'إخفاء' : 'إظهار';
-        visBtn.addEventListener('click', function() {
-          item.visible = item.visible === false ? true : false;
-          renderMenu();
+        row.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs';
+        row.innerHTML = '<span class="font-extrabold">' + item.name + ' • ' + getEffectiveItemPrice(item.id, item.price) + ' ج</span>';
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold';
+        del.textContent = 'حذف';
+        del.addEventListener('click', function() {
+          menuItems = menuItems.filter(function(x) { return x.id !== item.id; });
+          renderSelectedRestaurantMenu();
           renderAdminMenuTab();
+          renderPastOrders();
         });
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200';
-        delBtn.textContent = 'حذف';
-        delBtn.addEventListener('click', function() {
-          menuItems = menuItems.filter(function(m) { return m.id !== item.id; });
-          renderMenu();
-          renderAdminMenuTab();
-        });
-
-        actions.appendChild(visBtn);
-        actions.appendChild(delBtn);
-        row.appendChild(actions);
-        itemsList.appendChild(row);
+        row.appendChild(del);
+        box.appendChild(row);
       });
     }
 
-    function addQuickCategory() {
-      const name = (document.getElementById('quickCategoryName').value || '').trim();
-      if (!name) { showToast('اكتب اسم القسم أولاً'); return; }
-      const existing = categories.find(function(c) { return c.name === name; });
-      if (existing) existing.active = true;
-      else categories.push({ id: 'c_' + Date.now(), name: name, active: true });
-      document.getElementById('quickCategoryName').value = '';
-      renderCategoryPills();
-      renderMenu();
-      renderAdminMenuTab();
-      document.getElementById('newItemCatSelect').value = name;
-      showToast('تمت إضافة القسم "' + name + '"');
-    }
-
-    function createMenuItem() {
+    function saveMenuItem() {
       const name = (document.getElementById('newItemName').value || '').trim();
-      const cat = document.getElementById('newItemCatSelect').value;
       const price = Number(document.getElementById('newItemPrice').value);
-      const disc = Number(document.getElementById('newItemDiscount').value);
-      const visible = document.getElementById('newItemVisible').checked;
       if (!name || !price) { showToast('أدخل اسم الصنف والسعر'); return; }
-
-      const catObj = categories.find(function(c) { return c.name === cat; });
-      if (catObj && !catObj.active) catObj.active = true;
-
+      const r = getSelectedRestaurant();
+      const disc = Number(document.getElementById('newItemDiscount').value);
       menuItems.unshift({
-        id: String(Date.now()),
-        restaurantId: getActiveRestaurant().id,
-        category: cat,
+        id: 'm_' + Date.now(),
+        restaurantId: r.id,
+        category: (document.getElementById('newItemCat').value || '').trim() || r.cuisine,
         name: name,
         description: (document.getElementById('newItemDesc').value || '').trim(),
         image: (document.getElementById('newItemImage').value || '').trim() || FALLBACK_IMG,
         price: price,
-        discountPrice: disc > 0 ? disc : null,
-        visible: visible
+        discountPrice: disc > 0 ? disc : null
       });
-
       document.getElementById('newItemName').value = '';
       document.getElementById('newItemPrice').value = '';
       document.getElementById('newItemDiscount').value = '';
-      document.getElementById('newItemImage').value = '';
-      document.getElementById('newItemDesc').value = '';
-
-      renderCategoryPills();
-      renderMenu();
+      renderSelectedRestaurantMenu();
       renderAdminMenuTab();
+      renderPastOrders();
       showToast('تمت إضافة الصنف');
     }
 
-    // Tab 2: Orders & Status Progression
     function renderAdminOrdersTab() {
-      const itemSel = document.getElementById('manualItemSelect');
-      itemSel.innerHTML = '';
-      menuItems.forEach(function(m) {
-        const opt = document.createElement('option');
-        opt.value = m.id;
-        opt.textContent = m.name + ' (' + (m.discountPrice || m.price) + ' ج)';
-        itemSel.appendChild(opt);
-      });
-
-      const drvSel = document.getElementById('manualDriverSelect');
-      drvSel.innerHTML = '<option value="">بدون طيار حالياً</option>';
-      drivers.forEach(function(d) {
-        const opt = document.createElement('option');
-        opt.value = d.id;
-        opt.textContent = d.name + ' (' + d.status + ')';
-        drvSel.appendChild(opt);
-      });
-
       const box = document.getElementById('ownerPaneOrders');
       box.innerHTML = '';
       if (!orders.length) {
-        box.innerHTML = '<div class="text-sm text-slate-500 text-center py-6 bg-slate-50 border border-slate-200 rounded-2xl">لا توجد طلبات حتى الآن.</div>';
+        box.innerHTML = '<div class="text-sm text-slate-500 text-center py-6 bg-slate-50 rounded-2xl">لا توجد طلبات حالياً.</div>';
         return;
       }
-
       orders.forEach(function(o) {
         const card = document.createElement('div');
-        card.className = 'border border-slate-200 rounded-2xl p-4 space-y-2.5 bg-slate-50';
-        card.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2">' +
-          '<span class="font-black text-sm text-slate-900">' + o.id + ' • ' + o.restaurantName + ' (' + o.distanceKm + ' كم)</span>' +
-          '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">' + o.status + '</span>' +
-          '</div>' +
-          '<div class="text-xs text-slate-700 space-y-0.5">' +
-          '<div>العميل: <strong>' + o.customerName + '</strong> (' + o.customerPhone + ') • ' + o.customerAddress + '</div>' +
-          '<div>الأصناف: ' + o.itemsSummary + ' • <strong>الإجمالي: ' + o.total + ' جنيه</strong></div>' +
-          '</div>';
+        card.className = 'border border-slate-200 rounded-2xl p-4 bg-slate-50 space-y-2 text-xs';
+        card.innerHTML = '<div class="flex items-center justify-between font-black"><span>' + o.id + ' • ' + o.restaurantName + '</span><span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">' + o.status + '</span></div>' +
+          '<div>العميل: <strong>' + o.customerName + '</strong> (' + o.customerPhone + ') • ' + o.customerAddress + ' • الدفع: <strong>' + getPaymentLabel(o.paymentMethod) + '</strong></div>' +
+          '<div>' + o.itemsSummary + ' • <strong>' + o.total + ' جنيه</strong></div>';
 
         const controls = document.createElement('div');
-        controls.className = 'flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200';
+        controls.className = 'flex flex-wrap items-center gap-2 pt-1';
 
-        const statusSel = document.createElement('select');
-        statusSel.className = 'bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold';
+        const drvSel = document.createElement('select');
+        drvSel.className = 'bg-white border border-slate-200 rounded-xl px-3 py-1.5 font-bold';
+        drivers.forEach(function(d) {
+          const opt = document.createElement('option');
+          opt.value = d.id;
+          opt.textContent = 'طيار: ' + d.name + ' (' + d.username + ')';
+          if (o.driverId === d.id) opt.selected = true;
+          drvSel.appendChild(opt);
+        });
+        drvSel.addEventListener('change', function() {
+          o.driverId = drvSel.value;
+          renderOrderTrackerAndMap();
+          showToast('تم تعيين الطيار للطلب');
+        });
+
+        const stSel = document.createElement('select');
+        stSel.className = 'bg-white border border-slate-200 rounded-xl px-3 py-1.5 font-bold';
         ['تم استلام الطلب', 'جاري التحضير', 'خرج مع الطيار', 'تم التوصيل'].forEach(function(st) {
           const opt = document.createElement('option');
           opt.value = st;
           opt.textContent = st;
           if (o.status === st) opt.selected = true;
-          statusSel.appendChild(opt);
+          stSel.appendChild(opt);
         });
-        statusSel.addEventListener('change', function() {
-          o.status = statusSel.value;
-          renderCustomerOrderTracker();
+        stSel.addEventListener('change', function() {
+          o.status = stSel.value;
+          renderOrderTrackerAndMap();
           renderAdminOrdersTab();
-          showToast('تم تحديث حالة الأوردر إلى: ' + o.status);
+          renderPastOrders();
+          showToast('تم تحديث الحالة إلى: ' + o.status);
         });
 
-        const drvAssign = document.createElement('select');
-        drvAssign.className = 'bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold';
-        drvAssign.innerHTML = '<option value="">تعيين طيار...</option>';
-        drivers.forEach(function(d) {
-          const opt = document.createElement('option');
-          opt.value = d.id;
-          opt.textContent = d.name;
-          if (o.driverId === d.id) opt.selected = true;
-          drvAssign.appendChild(opt);
-        });
-        drvAssign.addEventListener('change', function() {
-          o.driverId = drvAssign.value;
-          const chosen = drivers.find(function(d) { return d.id === o.driverId; });
-          if (chosen) {
-            chosen.status = 'في توصيلة';
-            o.status = 'خرج مع الطيار';
-          }
-          renderCustomerOrderTracker();
-          renderAdminOrdersTab();
-          showToast('تم تعيين الطيار وتحديث حالة الأوردر');
-        });
-
-        controls.appendChild(statusSel);
-        controls.appendChild(drvAssign);
+        controls.appendChild(drvSel);
+        controls.appendChild(stSel);
         card.appendChild(controls);
         box.appendChild(card);
       });
     }
 
-    function createManualOrder() {
-      const name = (document.getElementById('manualCustName').value || '').trim();
-      const phone = (document.getElementById('manualCustPhone').value || '').trim();
-      const addr = (document.getElementById('manualCustAddr').value || '').trim();
-      const itemId = document.getElementById('manualItemSelect').value;
-      const qty = Math.max(1, Number(document.getElementById('manualQty').value || 1));
-      const driverId = document.getElementById('manualDriverSelect').value;
-
-      if (!name || !phone || !addr) { showToast('أدخل اسم العميل ورقم الموبايل والعنوان'); return; }
-
-      const item = menuItems.find(function(m) { return m.id === itemId; }) || menuItems[0];
-      const unitPrice = item ? Number(item.discountPrice || item.price || 100) : 100;
-      const r = getActiveRestaurant();
-
-      const newOrder = {
-        id: 'ORD-' + (orders.length + 101),
-        restaurantId: r.id,
-        restaurantName: r.name,
-        distanceKm: calculatedNearest ? calculatedNearest.distanceKm : 2.0,
-        insideZone: true,
-        customerName: name,
-        customerPhone: phone,
-        customerAddress: addr,
-        itemsSummary: (item ? item.name : 'صنف') + ' ×' + qty,
-        driverId: driverId,
-        total: unitPrice * qty + Number(r.baseDeliveryFee || 20),
-        status: driverId ? 'خرج مع الطيار' : 'تم استلام الطلب'
-      };
-      if (driverId) {
-        const drv = drivers.find(function(d) { return d.id === driverId; });
-        if (drv) drv.status = 'في توصيلة';
-      }
-      orders.unshift(newOrder);
-
-      document.getElementById('manualCustName').value = '';
-      document.getElementById('manualCustPhone').value = '';
-      document.getElementById('manualCustAddr').value = '';
-      document.getElementById('manualQty').value = '1';
-
-      renderCustomerOrderTracker();
-      renderAdminOrdersTab();
-      showToast('تم إضافة الطلب ' + newOrder.id);
-    }
-
-    // Tab 3: Restaurants & Branch GPS Coordinates
     function renderAdminRestaurantsTab() {
-      const box = document.getElementById('adminRestaurantsList');
-      box.innerHTML = '';
-      restaurants.forEach(function(r) {
-        const card = document.createElement('div');
-        card.className = 'border border-slate-200 rounded-2xl p-4 bg-white space-y-2';
-        card.innerHTML = '<div class="font-black text-sm text-slate-900">' + r.name + '</div>' +
-          '<div class="text-xs text-slate-500">' + r.address + ' • توصيل ' + r.baseDeliveryFee + ' ج • زون ' + (r.zoneRadiusKm || 10) + ' كم</div>' +
-          '<div class="text-[11px] font-bold text-slate-700">الإحداثيات: ' + Number(r.lat).toFixed(4) + ', ' + Number(r.lng).toFixed(4) + '</div>';
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white';
-        btn.textContent = 'تفعيل هذا الفرع';
-        btn.addEventListener('click', function() {
-          calculatedNearest = null;
-          activeRestaurantId = r.id;
-          syncAllStorefront();
-          updateMapMarkers();
-          showToast('تم التبديل إلى ' + r.name);
-        });
-        card.appendChild(btn);
-        box.appendChild(card);
+      const cSel = document.getElementById('newRestCuisine');
+      cSel.innerHTML = '';
+      cuisineTypes.filter(function(c) { return c.name !== 'الكل'; }).forEach(function(c) {
+        const opt = document.createElement('option');
+        opt.value = c.name;
+        opt.textContent = c.name;
+        cSel.appendChild(opt);
       });
-    }
 
-    function captureBranchGps() {
-      if (!navigator.geolocation) { showToast('المتصفح لا يدعم GPS'); return; }
-      navigator.geolocation.getCurrentPosition(function(pos) {
-        document.getElementById('newRestLat').value = pos.coords.latitude.toFixed(6);
-        document.getElementById('newRestLng').value = pos.coords.longitude.toFixed(6);
-        showToast('تم التقاط إحداثيات الفرع');
-      }, function() {
-        showToast('تعذر التقاط موقع الفرع');
+      const list = document.getElementById('adminRestaurantsList');
+      list.innerHTML = '';
+      restaurants.forEach(function(r) {
+        const div = document.createElement('div');
+        div.className = 'border border-slate-200 rounded-2xl p-3.5 bg-white text-xs space-y-1';
+        div.innerHTML = '<div class="font-black text-sm">' + r.name + ' <span class="text-orange-600">(' + r.cuisine + ')</span></div>' +
+          '<div class="text-slate-500">' + r.area + ' • توصيل ' + r.baseDeliveryFee + ' ج • زون ' + r.zoneRadiusKm + ' كم</div>' +
+          '<div class="font-bold text-amber-700">★ ' + getAvgRating(r) + ' (' + r.ratingCount + ' تقييم)</div>' +
+          '<div class="text-emerald-700 font-bold">الدفع: ' + (r.enabledPayments || ['cod']).map(getPaymentLabel).join('، ') + '</div>';
+        list.appendChild(div);
       });
     }
 
     function addRestaurant() {
       const name = (document.getElementById('newRestName').value || '').trim();
-      const addr = (document.getElementById('newRestArea').value || '').trim();
-      const fee = Number(document.getElementById('newRestFee').value || 20);
-      const lat = Number(document.getElementById('newRestLat').value || 31.2);
-      const lng = Number(document.getElementById('newRestLng').value || 29.9);
-      const radius = Number(document.getElementById('newRestRadius').value || 8);
-
-      if (!name || !addr) { showToast('أدخل اسم الفرع والعنوان'); return; }
-
+      const area = (document.getElementById('newRestArea').value || '').trim();
+      if (!name || !area) { showToast('أدخل اسم المطعم والمنطقة'); return; }
       const newR = {
         id: 'r_' + Date.now(),
         name: name,
-        address: addr,
-        lat: lat,
-        lng: lng,
-        zoneRadiusKm: radius,
-        baseDeliveryFee: fee,
-        pricePerKm: 3
+        cuisine: document.getElementById('newRestCuisine').value || 'مشويات',
+        area: area,
+        lat: Number(document.getElementById('newRestLat').value || 31.15),
+        lng: Number(document.getElementById('newRestLng').value || 29.82),
+        zoneRadiusKm: Number(document.getElementById('newRestRadius').value || 10),
+        baseDeliveryFee: Number(document.getElementById('newRestFee').value || 25),
+        deliveryEta: (document.getElementById('newRestEta').value || '').trim() || '35-50 دقيقة',
+        promoBadge: (document.getElementById('newRestPromo').value || '').trim(),
+        image: FALLBACK_IMG,
+        ratingSum: 50,
+        ratingCount: 10,
+        enabledPayments: ['card', 'vodafone_cash', 'instapay', 'cod'],
+        walletNumber: '',
+        paymentNote: ''
       };
       restaurants.push(newR);
-      calculatedNearest = null;
-      activeRestaurantId = newR.id;
-
+      selectedRestaurantId = newR.id;
       document.getElementById('newRestName').value = '';
       document.getElementById('newRestArea').value = '';
-      document.getElementById('newRestFee').value = '';
-      document.getElementById('newRestLat').value = '';
-      document.getElementById('newRestLng').value = '';
-      document.getElementById('newRestRadius').value = '';
-
-      updateMapMarkers();
-      syncAllStorefront();
+      renderStackedRestaurants();
+      renderSelectedRestaurantMenu();
       renderAdminRestaurantsTab();
-      showToast('تمت إضافة الفرع باللوكيشن والزون');
+      showToast('تمت إضافة المطعم');
     }
 
-    // Tab 4: Vendors & Granular Permissions
-    function renderAdminVendorsUsersTab() {
-      const vSelect = document.getElementById('newVendorRestSelect');
-      vSelect.innerHTML = '';
-      restaurants.forEach(function(r) {
-        const opt = document.createElement('option');
-        opt.value = r.id;
-        opt.textContent = r.name;
-        vSelect.appendChild(opt);
-      });
-
-      const scopeSel = document.getElementById('newUserRestScope');
-      scopeSel.innerHTML = '<option value="ALL">نطاق: كل الفروع</option>';
-      restaurants.forEach(function(r) {
-        const opt = document.createElement('option');
-        opt.value = r.id;
-        opt.textContent = 'نطاق: ' + r.name;
-        scopeSel.appendChild(opt);
-      });
-
-      const vList = document.getElementById('adminVendorsList');
-      vList.innerHTML = '';
-      vendors.forEach(function(v) {
-        const r = restaurants.find(function(x) { return x.id === v.restaurantId; });
-        const div = document.createElement('div');
-        div.className = 'bg-white border border-slate-200 rounded-xl p-3 text-xs';
-        div.innerHTML = '<div class="font-extrabold text-slate-900">' + v.name + ' (' + v.phone + ')</div>' +
-          '<div class="text-slate-500">الفرع: ' + (r ? r.name : 'غير محدد') + '</div>';
-        vList.appendChild(div);
-      });
-
-      const uList = document.getElementById('adminUsersList');
-      uList.innerHTML = '';
+    function renderAdminUsersTab() {
+      const box = document.getElementById('adminUsersList');
+      box.innerHTML = '';
       systemUsers.forEach(function(u) {
-        const div = document.createElement('div');
-        div.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2';
-
-        const header = document.createElement('div');
-        header.className = 'flex flex-wrap items-center justify-between gap-2 text-xs';
-        header.innerHTML = '<div><strong class="text-slate-900">' + u.fullName + '</strong> (@' + u.username + ' / ' + u.password + ') • ' +
-          '<span class="text-rose-600 font-bold">' + (u.restaurantScope === 'ALL' ? 'كل الفروع' : (restaurants.find(function(r) { return r.id === u.restaurantScope; }) || {}).name || u.restaurantScope) + '</span></div>';
-        div.appendChild(header);
-
-        const permChips = document.createElement('div');
-        permChips.className = 'flex flex-wrap gap-2 text-[11px]';
+        const row = document.createElement('div');
+        row.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-xs';
+        row.innerHTML = '<div class="font-black">' + u.fullName + ' (@' + u.username + ')</div>';
+        const chips = document.createElement('div');
+        chips.className = 'flex flex-wrap gap-1.5';
         ALL_PERMS.forEach(function(pKey) {
           const active = u.permissions.indexOf(pKey) !== -1;
-          const chipBtn = document.createElement('button');
-          chipBtn.type = 'button';
-          chipBtn.className = active
-            ? 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold'
-            : 'px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-500 font-bold';
-          chipBtn.textContent = (active ? '✓ ' : '+ ') + PERM_LABELS[pKey];
-          chipBtn.addEventListener('click', function() {
-            if (u.username === 'admin' && pKey === 'vendors') {
-              showToast('لا يمكن سحب صلاحية إدارة الصلاحيات من الأدمن الرئيسي');
-              return;
-            }
-            if (active) {
-              u.permissions = u.permissions.filter(function(x) { return x !== pKey; });
-            } else {
-              u.permissions.push(pKey);
-            }
-            renderAdminVendorsUsersTab();
-            showToast('تم تحديث صلاحيات ' + u.username);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = active ? 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold' : 'px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-500 font-bold';
+          b.textContent = (active ? '✓ ' : '+ ') + PERM_LABELS[pKey];
+          b.addEventListener('click', function() {
+            if (active) u.permissions = u.permissions.filter(function(x) { return x !== pKey; });
+            else u.permissions.push(pKey);
+            renderAdminUsersTab();
           });
-          permChips.appendChild(chipBtn);
+          chips.appendChild(b);
         });
-
-        div.appendChild(permChips);
-        uList.appendChild(div);
+        row.appendChild(chips);
+        box.appendChild(row);
       });
     }
 
-    function addVendor() {
-      const name = (document.getElementById('newVendorName').value || '').trim();
-      const phone = (document.getElementById('newVendorPhone').value || '').trim();
-      const restaurantId = document.getElementById('newVendorRestSelect').value;
-      if (!name || !phone) { showToast('أدخل اسم البائع ورقم الموبايل'); return; }
-      vendors.push({ id: 'v_' + Date.now(), name: name, phone: phone, restaurantId: restaurantId });
-      document.getElementById('newVendorName').value = '';
-      document.getElementById('newVendorPhone').value = '';
-      renderAdminVendorsUsersTab();
-      showToast('تمت إضافة البائع');
-    }
-
-    function addSystemUser() {
-      const fullName = (document.getElementById('newUserFullName').value || '').trim();
-      const username = (document.getElementById('newUserLogin').value || '').trim();
-      const password = (document.getElementById('newUserPass').value || '').trim();
-      const scope = document.getElementById('newUserRestScope').value;
-      const selectedPerms = Array.from(document.querySelectorAll('.perm-checkbox:checked')).map(function(cb) { return cb.value; });
-
-      if (!fullName || !username || !password) { showToast('أدخل الاسم واليوزر والباسورد'); return; }
-      if (!selectedPerms.length) { showToast('اختر صلاحية واحدة على الأقل'); return; }
-
-      systemUsers.push({
-        id: 'u_' + Date.now(),
-        fullName: fullName,
-        username: username,
-        password: password,
-        restaurantScope: scope,
-        permissions: selectedPerms
-      });
-
-      document.getElementById('newUserFullName').value = '';
-      document.getElementById('newUserLogin').value = '';
-      document.getElementById('newUserPass').value = '';
-      renderAdminVendorsUsersTab();
-      showToast('تم إنشاء المستخدم ' + username);
-    }
-
-    // Tab 5: Drivers
     function renderAdminDriversTab() {
       const box = document.getElementById('adminDriversList');
       box.innerHTML = '';
       drivers.forEach(function(d) {
         const card = document.createElement('div');
-        card.className = 'bg-white border border-slate-200 rounded-2xl p-4 space-y-2';
-        card.innerHTML = '<div class="flex items-center justify-between"><span class="font-black text-sm">' + d.name + '</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800">' + d.status + '</span></div>' +
-          '<div class="text-xs text-slate-600">' + d.phone + ' • ' + d.vehicle + '</div>';
-
-        const sel = document.createElement('select');
-        sel.className = 'w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold';
-        ['متاح', 'في توصيلة', 'غير متصل'].forEach(function(st) {
-          const opt = document.createElement('option');
-          opt.value = st;
-          opt.textContent = st;
-          if (d.status === st) opt.selected = true;
-          sel.appendChild(opt);
-        });
-        sel.addEventListener('change', function() {
-          d.status = sel.value;
-          renderCustomerOrderTracker();
-          renderAdminDriversTab();
-        });
-        card.appendChild(sel);
+        card.className = 'bg-white border border-slate-200 rounded-2xl p-3.5 text-xs space-y-1';
+        card.innerHTML = '<div class="font-black text-sm">' + d.name + ' • <span class="text-amber-600">★ ' + getAvgRating(d) + '</span></div>' +
+          '<div class="text-slate-700 font-bold">يوزر: <span class="text-sky-700">' + d.username + '</span> • باسورد: <span class="text-sky-700">' + d.password + '</span></div>' +
+          '<div class="text-slate-500">' + d.phone + ' • ' + d.vehicle + ' • ' + d.status + '</div>';
         box.appendChild(card);
       });
     }
@@ -1636,50 +2011,102 @@
     function addDriver() {
       const name = (document.getElementById('newDriverName').value || '').trim();
       const phone = (document.getElementById('newDriverPhone').value || '').trim();
-      const vehicle = (document.getElementById('newDriverVehicle').value || '').trim() || 'موتوسيكل';
-      if (!name || !phone) { showToast('أدخل اسم الطيار ورقم الموبايل'); return; }
-      drivers.push({ id: 'd_' + Date.now(), name: name, phone: phone, vehicle: vehicle, status: 'متاح' });
+      const username = (document.getElementById('newDriverUser').value || '').trim();
+      const password = (document.getElementById('newDriverPass').value || '').trim();
+      if (!name || !phone || !username || !password) {
+        showToast('أدخل اسم الطيار ورقم الموبايل واليوزر والباسورد');
+        return;
+      }
+      drivers.push({
+        id: 'd_' + Date.now(),
+        name: name,
+        phone: phone,
+        username: username,
+        password: password,
+        vehicle: (document.getElementById('newDriverVehicle').value || '').trim() || 'موتوسيكل',
+        status: 'متاح',
+        lat: 31.18,
+        lng: 29.88,
+        ratingSum: 50,
+        ratingCount: 10
+      });
       document.getElementById('newDriverName').value = '';
       document.getElementById('newDriverPhone').value = '';
-      document.getElementById('newDriverVehicle').value = '';
+      document.getElementById('newDriverUser').value = '';
+      document.getElementById('newDriverPass').value = '';
       renderAdminDriversTab();
-      showToast('تمت إضافة الطيار');
+      showToast('تم إضافة الطيار وتوليد حساب الدخول (' + username + ')');
     }
 
-    // Tab 6: Reports
     function renderReportsTab() {
       const totalOrders = orders.length;
-      const totalRevenue = orders.reduce(function(s, o) { return s + Number(o.total || 0); }, 0);
-      const activeCats = categories.filter(function(c) { return c.active; }).length;
-      const availDrivers = drivers.filter(function(d) { return d.status === 'متاح'; }).length;
+      const totalSales = orders.reduce(function(s, o) { return s + Number(o.total || 0); }, 0);
+      const sortedRest = restaurants.slice().sort(function(a, b) { return Number(getAvgRating(b)) - Number(getAvgRating(a)); });
+      const topRest = sortedRest[0];
 
       document.getElementById('reportsSummaryCards').innerHTML =
-        '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4"><div class="text-xs text-slate-500">إجمالي الطلبات</div><div class="text-xl font-black mt-1">' + totalOrders + '</div></div>' +
-        '<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4"><div class="text-xs text-emerald-700">إجمالي المبيعات</div><div class="text-xl font-black mt-1">' + totalRevenue + ' ج</div></div>' +
-        '<div class="bg-blue-50 border border-blue-200 rounded-2xl p-4"><div class="text-xs text-blue-700">الأقسام المفعلة</div><div class="text-xl font-black mt-1">' + activeCats + ' / ' + categories.length + '</div></div>' +
-        '<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4"><div class="text-xs text-amber-700">الطيارون المتاحون</div><div class="text-xl font-black mt-1">' + availDrivers + ' / ' + drivers.length + '</div></div>';
+        '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5"><div class="text-xs text-slate-500">إجمالي الطلبات</div><div class="text-xl font-black mt-1">' + totalOrders + '</div></div>' +
+        '<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5"><div class="text-xs text-emerald-700">إجمالي المبيعات</div><div class="text-xl font-black mt-1">' + totalSales + ' ج</div></div>' +
+        '<div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5"><div class="text-xs text-amber-800">الأعلى تقييماً</div><div class="text-sm font-black mt-1">' + (topRest ? topRest.name + ' (★ ' + getAvgRating(topRest) + ')' : '—') + '</div></div>' +
+        '<div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5"><div class="text-xs text-blue-700">عدد التقييمات المسجلة</div><div class="text-xl font-black mt-1">' + ratingsLog.length + '</div></div>';
 
-      const breakdown = document.getElementById('reportsBreakdownList');
-      breakdown.innerHTML = '';
-      restaurants.forEach(function(r) {
-        const rOrders = orders.filter(function(o) { return o.restaurantId === r.id; });
-        const rSales = rOrders.reduce(function(s, o) { return s + Number(o.total || 0); }, 0);
+      const highList = document.getElementById('highRatedReportList');
+      highList.innerHTML = '';
+      sortedRest.forEach(function(r, idx) {
         const row = document.createElement('div');
-        row.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between';
-        row.innerHTML = '<span class="font-extrabold">' + r.name + '</span><span>الطلبات: ' + rOrders.length + ' • المبيعات: ' + rSales + ' جنيه</span>';
-        breakdown.appendChild(row);
+        row.className = 'bg-white border border-amber-200 rounded-xl p-3 flex items-center justify-between gap-2';
+        row.innerHTML = '<div><span class="font-black text-slate-900">#' + (idx + 1) + ' ' + r.name + '</span> <span class="text-slate-500">(' + r.cuisine + ')</span></div>' +
+          '<div class="font-black text-amber-600">★ ' + getAvgRating(r) + ' <span class="text-slate-500 font-bold">(' + r.ratingCount + ' تقييم)</span></div>';
+        highList.appendChild(row);
       });
+
+      const logBox = document.getElementById('recentRatingsLog');
+      logBox.innerHTML = !ratingsLog.length
+        ? '<div class="text-slate-400 py-2">لا توجد تقييمات جديدة بعد — عند تسليم أوردر يظهر نموذج تقييم المطعم والطيار.</div>'
+        : ratingsLog.map(function(x) {
+            return '<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">' +
+              '<span>أوردر <strong>' + x.orderId + '</strong> • المطعم: <strong>' + x.restaurantName + '</strong> (★ ' + x.restStars + ') • الطيار: <strong>' + x.driverName + '</strong> (★ ' + x.drvStars + ')</span>' +
+              '<span class="text-slate-600">' + (x.comment || 'بدون تعليق') + '</span></div>';
+          }).join('');
     }
 
-    // Event Listeners
-    document.getElementById('searchInput').addEventListener('input', renderMenu);
-    document.getElementById('modeDeliveryBtn').addEventListener('click', function() { setOrderMode('delivery'); });
-    document.getElementById('modePickupBtn').addEventListener('click', function() { setOrderMode('pickup'); });
-    document.getElementById('refreshLocBtn').addEventListener('click', function() { requestCustomerGPS(); });
-    document.getElementById('customerLoginTopBtn').addEventListener('click', openCustomerAuthModal);
-    document.getElementById('closeCustomerAuthBtn').addEventListener('click', closeCustomerAuthModal);
-    document.getElementById('regCaptureLocBtn').addEventListener('click', function() { requestCustomerGPS(); });
-    document.getElementById('saveCustomerProfileBtn').addEventListener('click', saveCustomerProfile);
+    // Bindings
+    document.getElementById('topLocationBtn').addEventListener('click', function() { openCustomerModal(true); });
+    document.getElementById('customerLoginTopBtn').addEventListener('click', function() { openCustomerModal(true); });
+    document.getElementById('closeCustomerAuthBtn').addEventListener('click', closeCustomerModal);
+    document.getElementById('regCaptureLocBtn').addEventListener('click', requestMobileLocation);
+    document.getElementById('saveCustomerProfileBtn').addEventListener('click', saveCustomerModal);
+
+    document.getElementById('driverPortalTopBtn').addEventListener('click', openDriverPortal);
+    document.getElementById('mobileDriverBtn').addEventListener('click', openDriverPortal);
+    document.getElementById('closeDriverModalBtn').addEventListener('click', closeDriverPortal);
+    document.getElementById('driverLoginSubmitBtn').addEventListener('click', attemptDriverLogin);
+    document.getElementById('driverUpdateGpsBtn').addEventListener('click', driverUpdateGpsNow);
+    document.getElementById('driverLogoutBtn').addEventListener('click', function() {
+      currentDriver = null;
+      updateTopLocationHeader();
+      syncDriverPortalView();
+    });
+
+    document.getElementById('bannerCtaBtn').addEventListener('click', function() {
+      document.getElementById('sortRestaurantsSelect').value = 'top_rated';
+      renderStackedRestaurants();
+      document.getElementById('restaurantsStackedList').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('quickEditBannerBtn').addEventListener('click', function() {
+      if (!currentUser) {
+        currentUser = systemUsers[0];
+      }
+      openOwnerPanel();
+      switchOwnerTab('banner');
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderStackedRestaurants);
+    document.getElementById('sortRestaurantsSelect').addEventListener('change', renderStackedRestaurants);
+
+    document.getElementById('topCartBtn').addEventListener('click', openCartDrawer);
+    document.getElementById('mobileCartBtn').addEventListener('click', openCartDrawer);
+    document.getElementById('closeCartBtn').addEventListener('click', closeCartDrawer);
 
     document.getElementById('topAdminBtn').addEventListener('click', openAdminAccess);
     document.getElementById('mobileAdminBtn').addEventListener('click', openAdminAccess);
@@ -1689,25 +2116,26 @@
     document.getElementById('logoutAdminBtn').addEventListener('click', logoutAdmin);
     document.getElementById('closeOwnerBtn').addEventListener('click', closeOwnerPanel);
 
-    document.getElementById('topCartBtn').addEventListener('click', openCartDrawer);
-    document.getElementById('mobileCartBtn').addEventListener('click', openCartDrawer);
-    document.getElementById('closeCartBtn').addEventListener('click', closeCartDrawer);
-
     document.querySelectorAll('.admin-tab-btn').forEach(function(btn) {
       btn.addEventListener('click', function() { switchOwnerTab(btn.getAttribute('data-tab')); });
     });
 
-    document.getElementById('addCategoryBtn').addEventListener('click', addQuickCategory);
-    document.getElementById('saveMenuItemBtn').addEventListener('click', createMenuItem);
-    document.getElementById('createManualOrderBtn').addEventListener('click', createManualOrder);
-    document.getElementById('useCurrentGpsForBranchBtn').addEventListener('click', captureBranchGps);
+    document.getElementById('saveBannerConfigBtn').addEventListener('click', saveBannerConfig);
+    document.getElementById('addCuisineBtn').addEventListener('click', addCuisineType);
+    document.getElementById('paymentRestSelector').addEventListener('change', renderRestPaymentEditor);
+    document.getElementById('saveRestPaymentsBtn').addEventListener('click', saveRestPaymentEditor);
+    document.getElementById('saveMenuItemBtn').addEventListener('click', saveMenuItem);
     document.getElementById('addRestaurantBtn').addEventListener('click', addRestaurant);
-    document.getElementById('addVendorBtn').addEventListener('click', addVendor);
-    document.getElementById('addSystemUserBtn').addEventListener('click', addSystemUser);
     document.getElementById('addDriverBtn').addEventListener('click', addDriver);
+    document.getElementById('submitRatingBtn').addEventListener('click', submitOrderRating);
 
-    initMap();
-    syncAllStorefront();
+    updateTopLocationHeader();
+    renderBanner();
+    renderCuisineTypes();
+    renderStackedRestaurants();
+    renderSelectedRestaurantMenu();
+    renderPastOrders();
+    renderCartPanels();
   </script>
 </body>
 </html>
