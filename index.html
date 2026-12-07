@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منيو وطلبات المطاعم — نظام التوصيل الذكي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+  <!-- شريط التنقل -->
+  <nav class="bg-white border-b sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="font-extrabold text-lg text-rose-600" id="brandTitle">جاري التحميل...</span>
+        <select id="restaurantSwitcher" onchange="switchRestaurant(this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold bg-slate-50 hidden"></select>
+        <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">0% عمولة</span>
+      </div>
+      <div class="flex gap-2 text-sm">
+        <button onclick="switchTab('customer')" id="tab-customer" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">المنيو والطلب</button>
+        <button onclick="switchTab('cashier')" id="tab-cashier" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">الكاشير والتوصيل <span id="pendingBadge" class="bg-rose-600 text-white text-xs px-1.5 rounded-full hidden">0</span></button>
+        <button onclick="switchTab('settings')" id="tab-settings" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">إدارة المنيو والتوصيل</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 1. تبويب العميل -->
+  <main id="view-customer" class="max-w-6xl mx-auto p-4 grid lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 space-y-4">
+      <div id="activeOrderBox" class="hidden bg-emerald-50 border border-emerald-300 rounded-2xl p-4">
+        <div class="font-bold text-emerald-900" id="activeOrderTitle"></div>
+        <div class="text-sm text-emerald-700 mt-1" id="activeOrderStatus"></div>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-extrabold">المنيو والعروض</h2>
+        <div class="flex gap-2 bg-white p-1 rounded-xl border">
+          <button onclick="setOrderType('delivery')" id="btnDelivery" class="px-3 py-1 rounded-lg text-sm font-bold bg-rose-600 text-white">توصيل</button>
+          <button onclick="setOrderType('pickup')" id="btnPickup" class="px-3 py-1 rounded-lg text-sm font-bold text-slate-600">استلام من الفرع</button>
+        </div>
+      </div>
+
+      <div id="menuList" class="space-y-3"></div>
+    </div>
+
+    <!-- سلة الطلبات -->
+    <div class="bg-white rounded-2xl border p-4 h-fit space-y-3 shadow-sm">
+      <h3 class="font-extrabold text-lg border-b pb-2">سلة الطلبات</h3>
+      <div id="cartItems" class="space-y-2 text-sm text-slate-500">السلة فارغة</div>
+
+      <div class="space-y-2 pt-2 border-t">
+        <input id="custName" type="text" placeholder="اسم العميل *" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        <input id="custPhone" type="tel" placeholder="رقم الموبايل *" class="w-full border rounded-xl px-3 py-2 text-sm" />
+
+        <div id="deliveryFields" class="space-y-2">
+          <input id="custAddress" type="text" placeholder="العنوان بالتفصيل *" class="w-full border rounded-xl px-3 py-2 text-sm" />
+          <button type="button" onclick="detectCustomerLocation()" class="w-full py-2 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100">
+            📍 تحديد موقعي لحساب التوصيل تلقائياً
+          </button>
+          <div id="locationInfo" class="text-xs text-slate-500"></div>
+        </div>
+
+        <select id="payMethod" class="w-full border rounded-xl px-3 py-2 text-sm">
+          <option value="cash">الدفع كاش عند الاستلام</option>
+          <option value="instapay">تحويل إنستاباي (InstaPay)</option>
+          <option value="vodafone_cash">فودافون كاش</option>
+        </select>
+      </div>
+
+      <div class="bg-slate-50 rounded-xl p-3 text-sm space-y-1">
+        <div class="flex justify-between"><span>قيمة الأصناف:</span><span id="sumSubtotal">0 ج</span></div>
+        <div class="flex justify-between"><span>مصاريف التوصيل:</span><span id="sumDelivery">0 ج</span></div>
+        <div class="flex justify-between font-extrabold text-base border-t pt-1"><span>الإجمالي:</span><span id="sumTotal">0 ج</span></div>
+      </div>
+
+      <button onclick="submitOrder()" id="submitOrderBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
+        تأكيد وإرسال الطلب
+      </button>
+    </div>
+  </main>
+
+  <!-- 2. تبويب الكاشير والتوصيل -->
+  <section id="view-cashier" class="hidden max-w-6xl mx-auto p-4 space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl font-extrabold">لوحة الكاشير وإرسال الطيارين</h2>
+      <button onclick="loadOrders()" class="px-3 py-1.5 rounded-lg bg-white border text-sm font-semibold">تحديث</button>
+    </div>
+    <div id="ordersList" class="grid md:grid-cols-2 gap-4"></div>
+  </section>
+
+  <!-- 3. تبويب إدارة المنيو وإعدادات التوصيل -->
+  <section id="view-settings" class="hidden max-w-4xl mx-auto p-4 space-y-6">
+    <div class="bg-white rounded-2xl border p-5 space-y-3">
+      <h3 class="font-extrabold text-lg">إعدادات المطعم والتوصيل بدون أسطول خاص</h3>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-bold text-slate-600">اسم المطعم</label>
+          <input id="cfgName" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">واتساب مكتب التوصيل / الطيارين (مثال: 2010...)</label>
+          <input id="cfgHubWhatsapp" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">سعر التوصيل الأساسي (جنيه)</label>
+          <input id="cfgBaseFee" type="number" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">سعر الكيلومتر الإضافي (جنيه/كم)</label>
+          <input id="cfgPerKm" type="number" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+      </div>
+      <button onclick="saveRestaurantSettings()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold">
+        حفظ الإعدادات
+      </button>
+    </div>
+
+    <div class="bg-white rounded-2xl border p-5 space-y-3">
+      <h3 class="font-extrabold text-lg">إضافة صنف أو عرض جديد للمنيو</h3>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <input id="itemCategory" placeholder="القسم (مثال: مشويات)" class="border rounded-xl px-3 py-2 text-sm" />
+        <input id="itemName" placeholder="اسم الصنف أو العرض *" class="border rounded-xl px-3 py-2 text-sm" />
+        <input id="itemPrice" type="number" placeholder="السعر الأساسي *" class="border rounded-xl px-3 py-2 text-sm" />
+        <input id="itemDiscount" type="number" placeholder="سعر العرض بعد الخصم (اختياري)" class="border rounded-xl px-3 py-2 text-sm" />
+        <input id="itemDesc" placeholder="وصف مختصر" class="sm:col-span-2 border rounded-xl px-3 py-2 text-sm" />
+      </div>
+      <button onclick="addMenuItem()" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-bold">
+        إضافة للمنيو
+      </button>
+    </div>
+  </section>
+
+  <!-- 4. شاشة الطيار المستقلة عند فتح رابط ?driver=TOKEN -->
+  <section id="view-driver" class="hidden max-w-md mx-auto p-4 pt-8">
+    <div id="driverCard" class="bg-slate-900 text-white rounded-2xl p-5 space-y-4 shadow-lg"></div>
+  </section>
+
+  <script>
+    const SUPABASE_URL = 'https://owgsaovjjlcmaiquxede.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im93Z3Nhb3ZqamxjbWFpcXV4ZWRlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDg5NTUsImV4cCI6MjExMjIyNDk1NX0.a30yHk7HKZ3H8HhOtEhZlRSXxxGsmlouE9pz6Na5hGY';
+    const DEFAULT_SLUG = 'demo';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let allRestaurants = [];
+    let restaurant = null;
+    let menuItems = [];
+    let cart = [];
+    let orderType = 'delivery';
+    let custCoords = { lat: null, lng: null };
+    let activeOrderId = null;
+    let liveChannel = null;
+
+    function switchTab(tab) {
+      ['customer', 'cashier', 'settings', 'driver'].forEach((t) => {
+        document.getElementById('view-' + t).classList.add('hidden');
+        const btn = document.getElementById('tab-' + t);
+        if (btn) btn.className = 'px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold';
+      });
+      document.getElementById('view-' + tab).classList.remove('hidden');
+      const activeBtn = document.getElementById('tab-' + tab);
+      if (activeBtn) activeBtn.className = 'px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold';
+      if (tab === 'cashier') loadOrders();
+    }
+
+    function setOrderType(type) {
+      orderType = type;
+      document.getElementById('btnDelivery').className =
+        type === 'delivery' ? 'px-3 py-1 rounded-lg text-sm font-bold bg-rose-600 text-white' : 'px-3 py-1 rounded-lg text-sm font-bold text-slate-600';
+      document.getElementById('btnPickup').className =
+        type === 'pickup' ? 'px-3 py-1 rounded-lg text-sm font-bold bg-rose-600 text-white' : 'px-3 py-1 rounded-lg text-sm font-bold text-slate-600';
+      document.getElementById('deliveryFields').classList.toggle('hidden', type !== 'delivery');
+      renderCart();
+    }
+
+    function calcDistanceKm(lat1, lon1, lat2, lon2) {
+      if (!lat1 || !lon1 || !lat2 || !lon2) return 0;
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLon = ((lon2 - lon1) * Math.PI) / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
+      return Number((R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1));
+    }
+
+    function getDeliveryFee() {
+      if (orderType === 'pickup' || !restaurant) return 0;
+      const dist = calcDistanceKm(restaurant.lat, restaurant.lng, custCoords.lat, custCoords.lng);
+      return Math.round(Number(restaurant.base_delivery_fee || 20) + dist * Number(restaurant.price_per_km || 3));
+    }
+
+    function detectCustomerLocation() {
+      if (!navigator.geolocation) return alert('المتصفح لا يدعم تحديد الموقع');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          custCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          const dist = calcDistanceKm(restaurant?.lat, restaurant?.lng, custCoords.lat, custCoords.lng);
+          document.getElementById('locationInfo').innerText = `تم تحديد الموقع (المسافة التقريبية: ${dist} كم)`;
+          renderCart();
+        },
+        () => alert('تعذر تحديد الموقع، يمكنك إدخال العنوان يدوياً')
+      );
+    }
+
+    function addToCart(id) {
+      const item = menuItems.find((m) => m.id === id);
+      if (!item) return;
+      const price = Number(item.discount_price ?? item.price);
+      const found = cart.find((c) => c.id === id);
+      if (found) found.qty += 1;
+      else cart.push({ id: item.id, name: item.name, price, qty: 1 });
+      renderCart();
+    }
+
+    function changeQty(id, delta) {
+      cart = cart.map((c) => (c.id === id ? { ...c, qty: c.qty + delta } : c)).filter((c) => c.qty > 0);
+      renderCart();
+    }
+
+    function renderCart() {
+      const box = document.getElementById('cartItems');
+      if (!cart.length) {
+        box.innerHTML = 'السلة فارغة';
+      } else {
+        box.innerHTML = cart.map((c) => `
+          <div class="flex justify-between items-center border-b pb-1.5">
+            <span class="font-semibold text-slate-800">${c.name}</span>
+            <div class="flex items-center gap-2">
+              <button onclick="changeQty('${c.id}', -1)" class="px-2 bg-slate-100 rounded">-</button>
+              <span>${c.qty}</span>
+              <button onclick="changeQty('${c.id}', 1)" class="px-2 bg-slate-100 rounded">+</button>
+              <span class="font-bold">${c.price * c.qty} ج</span>
+            </div>
+          </div>
+        `).join('');
+      }
+      const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const fee = cart.length ? getDeliveryFee() : 0;
+      document.getElementById('sumSubtotal').innerText = subtotal + ' ج';
+      document.getElementById('sumDelivery').innerText = fee + ' ج';
+      document.getElementById('sumTotal').innerText = (subtotal + fee) + ' ج';
+    }
+
+    function renderMenu() {
+      const list = document.getElementById('menuList');
+      if (!menuItems.length) {
+        list.innerHTML = '<div class="bg-white rounded-2xl border p-6 text-center text-slate-500">لا توجد أصناف متاحة حالياً في هذا المطعم</div>';
+        return;
+      }
+      list.innerHTML = menuItems.map((item) => `
+        <div class="bg-white rounded-2xl border p-4 flex items-center justify-between gap-4 shadow-sm">
+          <div>
+            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${item.category_name || 'عام'}</span>
+            <h3 class="font-bold text-base mt-1">${item.name}</h3>
+            <p class="text-xs text-slate-500">${item.description || ''}</p>
+            <div class="mt-1.5 font-extrabold">
+              ${item.discount_price
+                ? `<span class="text-rose-600 ml-2">${item.discount_price} ج</span><span class="line-through text-slate-400 text-xs">${item.price} ج</span>`
+                : `<span>${item.price} ج</span>`}
+            </div>
+          </div>
+          <button onclick="addToCart('${item.id}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shrink-0">
+            إضافة +
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function submitOrder() {
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      const paymentMethod = document.getElementById('payMethod').value;
+      if (!cart.length) return alert('أضف أصنافاً للسلة أولاً');
+      if (!name || !phone) return alert('برجاء إدخال الاسم ورقم الموبايل');
+      if (orderType === 'delivery' && !address && !custCoords.lat) return alert('برجاء إدخال العنوان أو تحديد الموقع');
+
+      const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const deliveryFee = getDeliveryFee();
+
+      const { data, error } = await db.from('orders').insert({
+        restaurant_id: restaurant.id,
+        customer_name: name,
+        customer_phone: phone,
+        order_type: orderType,
+        delivery_address: address,
+        customer_lat: custCoords.lat,
+        customer_lng: custCoords.lng,
+        items: cart,
+        subtotal,
+        delivery_fee: deliveryFee,
+        total_amount: subtotal + deliveryFee,
+        payment_method: paymentMethod,
+        status: 'pending'
+      }).select().single();
+
+      if (error) return alert('خطأ أثناء إرسال الطلب: ' + error.message);
+      cart = [];
+      renderCart();
+      activeOrderId = data.id;
+      showActiveOrder(data);
+    }
+
+    function showActiveOrder(order) {
+      const labels = {
+        pending: 'قيد المراجعة والموافقة من المطعم',
+        preparing: 'جاري تجهيز الأوردر في المطبخ 👨‍🍳',
+        out_for_delivery: 'الطيار خرج بالأوردر في طريقه ليك 🛵',
+        delivered: 'تم التوصيل بنجاح ✅',
+        cancelled: 'تم إلغاء الطلب'
+      };
+      document.getElementById('activeOrderBox').classList.remove('hidden');
+      document.getElementById('activeOrderTitle').innerText = `طلب رقم #${order.order_number} — الإجمالي ${order.total_amount} جنيه`;
+      document.getElementById('activeOrderStatus').innerText = `الحالة الحالية: ${labels[order.status] || order.status}`;
+    }
+
+    function buildWhatsAppDispatchLink(order) {
+      const phone = (restaurant?.local_hub_whatsapp || '').replace(/[^0-9]/g, '');
+      const baseUrl = window.location.origin + window.location.pathname;
+      const driverUrl = `${baseUrl}?driver=${order.driver_token}`;
+      const mapUrl = order.customer_lat && order.customer_lng
+        ? `https://www.google.com/maps?q=${order.customer_lat},${order.customer_lng}`
+        : 'حسب العنوان المكتوب';
+      const text = [
+        `🛵 *أوردر توصيل جديد - ${restaurant.name}*`,
+        `رقم الطلب: #${order.order_number}`,
+        `العميل: ${order.customer_name} (${order.customer_phone})`,
+        `العنوان: ${order.delivery_address || 'محدد على الخريطة'}`,
+        `الخريطة: ${mapUrl}`,
+        `المطلوب تحصيله: *${order.total_amount} جنيه*`,
+        `شاشة الطيار: ${driverUrl}`
+      ].join('\n');
+      return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+    }
+
+    async function updateOrderStatus(orderId, status) {
+      await db.from('orders').update({ status }).eq('id', orderId);
+      loadOrders();
+    }
+
+    async function loadOrders() {
+      if (!restaurant) return;
+      const { data } = await db.from('orders').select('*').eq('restaurant_id', restaurant.id).order('created_at', { ascending: false });
+      const orders = data || [];
+      const pendingCount = orders.filter((o) => o.status === 'pending').length;
+      const badge = document.getElementById('pendingBadge');
+      badge.innerText = pendingCount;
+      badge.classList.toggle('hidden', pendingCount === 0);
+
+      document.getElementById('ordersList').innerHTML = orders.map((o) => `
+        <div class="bg-white rounded-2xl border p-4 space-y-2 shadow-sm">
+          <div class="flex justify-between items-center">
+            <span class="font-extrabold">طلب #${o.order_number}</span>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold">${o.status}</span>
+          </div>
+          <div class="text-sm"><strong>العميل:</strong> ${o.customer_name} — ${o.customer_phone}</div>
+          ${o.order_type === 'delivery' ? `<div class="text-xs text-slate-600">العنوان: ${o.delivery_address || 'لوكيشن GPS'}</div>` : `<div class="text-xs text-blue-700 font-bold">استلام من الفرع</div>`}
+          <div class="text-xs bg-slate-50 p-2 rounded-lg space-y-1">
+            ${(o.items || []).map((i) => `<div>• ${i.name} × ${i.qty} (${i.price * i.qty} ج)</div>`).join('')}
+          </div>
+          <div class="font-extrabold text-sm">الإجمالي: ${o.total_amount} جنيه (${o.payment_method})</div>
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button onclick="updateOrderStatus('${o.id}', 'preparing')" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">قبول وتحضير</button>
+            ${o.order_type === 'delivery' ? `
+              <a href="${buildWhatsAppDispatchLink(o)}" target="_blank" onclick="updateOrderStatus('${o.id}', 'out_for_delivery')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">
+                إرسال الطيار واتساب 🛵
+              </a>
+            ` : ''}
+            <button onclick="updateOrderStatus('${o.id}', 'delivered')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">تم التسليم</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function saveRestaurantSettings() {
+      if (!restaurant) return;
+      const updates = {
+        name: document.getElementById('cfgName').value.trim(),
+        local_hub_whatsapp: document.getElementById('cfgHubWhatsapp').value.trim(),
+        base_delivery_fee: Number(document.getElementById('cfgBaseFee').value || 20),
+        price_per_km: Number(document.getElementById('cfgPerKm').value || 3)
+      };
+      const { data, error } = await db.from('restaurants').update(updates).eq('id', restaurant.id).select().single();
+      if (error) return alert('خطأ: ' + error.message);
+      restaurant = data;
+      document.getElementById('brandTitle').innerText = restaurant.name;
+      alert('تم حفظ الإعدادات بنجاح');
+    }
+
+    async function addMenuItem() {
+      if (!restaurant) return;
+      const name = document.getElementById('itemName').value.trim();
+      const price = Number(document.getElementById('itemPrice').value);
+      const discountRaw = document.getElementById('itemDiscount').value;
+      if (!name || !price) return alert('أدخل اسم الصنف والسعر');
+
+      const { data, error } = await db.from('menu_items').insert({
+        restaurant_id: restaurant.id,
+        category_name: document.getElementById('itemCategory').value.trim() || 'عام',
+        name,
+        description: document.getElementById('itemDesc').value.trim(),
+        price,
+        discount_price: discountRaw ? Number(discountRaw) : null
+      }).select().single();
+
+      if (error) return alert('خطأ: ' + error.message);
+      menuItems.unshift(data);
+      renderMenu();
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemPrice').value = '';
+      document.getElementById('itemDiscount').value = '';
+      document.getElementById('itemDesc').value = '';
+      alert('تمت إضافة الصنف للمنيو');
+    }
+
+    async function loadDriverView(token) {
+      switchTab('driver');
+      const { data: order } = await db.from('orders').select('*, restaurants(name, address)').eq('driver_token', token).single();
+      const card = document.getElementById('driverCard');
+      if (!order) {
+        card.innerHTML = '<div class="text-center text-rose-400 font-bold">رابط الطيار غير صالح</div>';
+        return;
+      }
+      const mapLink = order.customer_lat && order.customer_lng
+        ? `https://www.google.com/maps?q=${order.customer_lat},${order.customer_lng}`
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.delivery_address || '')}`;
+
+      card.innerHTML = `
+        <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+          <span class="font-extrabold text-lg">أوردر #${order.order_number}</span>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">${order.status}</span>
+        </div>
+        <div class="text-sm"><span class="text-slate-400">الاستلام من:</span> <span class="font-bold">${order.restaurants?.name || ''}</span> — ${order.restaurants?.address || ''}</div>
+        <div class="text-sm"><span class="text-slate-400">العميل:</span> <span class="font-bold">${order.customer_name}</span> (${order.customer_phone})</div>
+        <div class="text-sm"><span class="text-slate-400">العنوان:</span> ${order.delivery_address || 'محدد على الخريطة'}</div>
+        <div class="bg-slate-800 p-3 rounded-xl flex justify-between items-center">
+          <span class="text-sm text-slate-300">المطلوب تحصيله:</span>
+          <span class="text-xl font-extrabold text-amber-400">${order.total_amount} جنيه</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <a href="tel:${order.customer_phone}" class="py-3 rounded-xl bg-blue-600 text-center font-bold text-sm">اتصال 📞</a>
+          <a href="${mapLink}" target="_blank" class="py-3 rounded-xl bg-amber-500 text-slate-950 text-center font-bold text-sm">الخريطة 🗺️</a>
+        </div>
+        <button onclick="markDriverDelivered('${token}')" class="w-full py-3.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold">
+          ${order.status === 'delivered' ? 'تم التسليم ✅' : 'تأكيد تسليم الأوردر'}
+        </button>
+      `;
+    }
+
+    async function markDriverDelivered(token) {
+      await db.from('orders').update({ status: 'delivered' }).eq('driver_token', token);
+      loadDriverView(token);
+    }
+
+    async function selectRestaurant(restObj) {
+      restaurant = restObj;
+      cart = [];
+      document.getElementById('brandTitle').innerText = restaurant.name;
+      document.getElementById('cfgName').value = restaurant.name || '';
+      document.getElementById('cfgHubWhatsapp').value = restaurant.local_hub_whatsapp || '';
+      document.getElementById('cfgBaseFee').value = restaurant.base_delivery_fee ?? 20;
+      document.getElementById('cfgPerKm').value = restaurant.price_per_km ?? 3;
+
+      const { data: items } = await db.from('menu_items').select('*').eq('restaurant_id', restaurant.id).eq('is_available', true);
+      menuItems = items || [];
+      renderMenu();
+      renderCart();
+      loadOrders();
+
+      if (liveChannel) db.removeChannel(liveChannel);
+      liveChannel = db.channel('orders-' + restaurant.id)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `restaurant_id=eq.${restaurant.id}` }, (payload) => {
+          loadOrders();
+          if (activeOrderId && payload.new?.id === activeOrderId) {
+            showActiveOrder(payload.new);
+          }
+        })
+        .subscribe();
+    }
+
+    function switchRestaurant(id) {
+      const found = allRestaurants.find((r) => r.id === id);
+      if (found) selectRestaurant(found);
+    }
+
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('driver')) {
+        await loadDriverView(params.get('driver'));
+        return;
+      }
+
+      const { data: rests, error } = await db.from('restaurants').select('*').order('created_at', { ascending: true });
+      if (error || !rests || !rests.length) {
+        document.getElementById('brandTitle').innerText = 'تحقق من إعدادات Supabase والجداول';
+        return;
+      }
+
+      allRestaurants = rests;
+      const switcher = document.getElementById('restaurantSwitcher');
+      if (rests.length > 1) {
+        switcher.classList.remove('hidden');
+        switcher.innerHTML = rests.map((r) => `<option value="${r.id}">${r.name}</option>`).join('');
+      }
+
+      const initialRest = rests.find((r) => r.slug === DEFAULT_SLUG) || rests[0];
+      switcher.value = initialRest.id;
+      await selectRestaurant(initialRest);
+    }
+
+    init();
+  </script>
+</body>
+</html>
