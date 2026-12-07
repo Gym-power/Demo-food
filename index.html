@@ -30,17 +30,17 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 id="restName" class="font-black text-base sm:text-xl text-slate-900 truncate">مطعم البرنس التجريبي</h1>
-            <select id="restSwitcher" onchange="switchRestaurant(this.value)" class="hidden text-xs font-bold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-slate-700"></select>
+            <select id="restSwitcher" class="hidden text-xs font-bold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-slate-700"></select>
           </div>
-          <p id="restMeta" class="text-xs text-slate-500 truncate">توصيل سريع • تحضير طازج • عروض يومية</p>
+          <p id="restMeta" class="text-xs text-slate-500 truncate">سموحة - الإسكندرية • توصيل يبدأ من 20 ج</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button type="button" id="topAdminBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold border border-slate-200">
+        <button type="button" id="topAdminBtn" onclick="openOwnerModal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold border border-slate-200">
           الإدارة
         </button>
-        <button type="button" id="topCartBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">
+        <button type="button" id="topCartBtn" onclick="openCartDrawer()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">
           <span>السلة</span>
           <span id="headerCartBadge" class="bg-rose-600 text-white text-xs font-black px-2 py-0.5 rounded-full">0</span>
         </button>
@@ -54,13 +54,9 @@
         <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 backdrop-blur px-3 py-1 rounded-full text-amber-300">
           🔥 عروض اليوم وتوصيل مباشر لباب البيت
         </span>
-        <h2 id="heroTitle" class="text-xl sm:text-3xl font-black leading-snug">اطلب أكلك المفضل سخناً في خطوات بسيطة</h2>
+        <h2 id="heroTitle" class="text-xl sm:text-3xl font-black leading-snug">منيو مطعم البرنس التجريبي</h2>
         <p id="heroSubtitle" class="text-xs sm:text-sm text-slate-200">اختر أصنافك من المنيو، حدد موقعك لحساب التوصيل بدقة، وتابع حالة طلبك لحظة بلحظة.</p>
       </div>
-    </div>
-
-    <div id="dbNoticeBanner" class="hidden mt-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-xs font-bold">
-      يعمل المنيو حالياً بأصناف العرض الجاهزة؛ يمكنك إضافة أصنافك الجديدة مباشرة من زر الإدارة.
     </div>
 
     <div id="orderTrackerCard" class="hidden mt-4 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -76,7 +72,7 @@
     <div class="lg:col-span-8 space-y-4">
       <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-3 shadow-xs">
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <input id="searchInput" oninput="renderMenu()" type="search" placeholder="ابحث عن صنف أو وجبة أو عرض..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <input id="searchInput" type="search" placeholder="ابحث عن صنف أو وجبة أو عرض..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
           <div class="inline-flex bg-slate-100 p-1 rounded-xl shrink-0">
             <button type="button" id="modeDeliveryBtn" onclick="setOrderMode('delivery')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white">توصيل</button>
             <button type="button" id="modePickupBtn" onclick="setOrderMode('pickup')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-600">استلام من الفرع</button>
@@ -100,10 +96,10 @@
         <div id="mobileBarTotal" class="text-base font-black text-slate-900">0 جنيه</div>
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" id="mobileAdminBtn" class="px-3 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">
+        <button type="button" id="mobileAdminBtn" onclick="openOwnerModal()" class="px-3 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">
           الإدارة
         </button>
-        <button type="button" id="mobileCartBtn" class="px-4 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold shadow-sm">
+        <button type="button" id="mobileCartBtn" onclick="openCartDrawer()" class="px-4 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold shadow-sm">
           السلة (<span id="mobileBarCount">0</span>)
         </button>
       </div>
@@ -180,7 +176,7 @@
 
   <footer class="max-w-6xl mx-auto px-4 pt-10 pb-6 text-center text-xs text-slate-400">
     <span>جميع الحقوق محفوظة • </span>
-    <a href="#owner" id="footerAdminLink" class="underline hover:text-slate-600">دخول الإدارة</a>
+    <a href="#owner" id="footerAdminLink" onclick="event.preventDefault(); openOwnerModal();" class="underline hover:text-slate-600">دخول الإدارة</a>
   </footer>
 
   <script>
@@ -622,16 +618,20 @@
     }
 
     function openOwnerModal() {
+      const modal = document.getElementById('ownerDrawerModal');
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
       document.getElementById('cfgRestName').value = currentRestaurant.name || '';
       document.getElementById('cfgHubPhone').value = currentRestaurant.local_hub_whatsapp || '';
       document.getElementById('cfgBaseDelivery').value = currentRestaurant.base_delivery_fee ?? 20;
       document.getElementById('cfgKmDelivery').value = currentRestaurant.price_per_km ?? 3;
-      document.getElementById('ownerDrawerModal').classList.remove('hidden');
       switchOwnerTab('orders');
     }
 
     function closeOwnerModal() {
-      document.getElementById('ownerDrawerModal').classList.add('hidden');
+      const modal = document.getElementById('ownerDrawerModal');
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
       if (window.location.hash === '#owner') {
         history.replaceState(null, '', window.location.pathname + window.location.search);
       }
@@ -838,22 +838,13 @@
       if (target) selectRestaurant(target);
     }
 
-    function bindUiEvents() {
-      document.getElementById('topAdminBtn').addEventListener('click', openOwnerModal);
-      document.getElementById('mobileAdminBtn').addEventListener('click', openOwnerModal);
-      document.getElementById('footerAdminLink').addEventListener('click', (e) => {
-        e.preventDefault();
-        openOwnerModal();
-      });
-      document.getElementById('topCartBtn').addEventListener('click', openCartDrawer);
-      document.getElementById('mobileCartBtn').addEventListener('click', openCartDrawer);
-      window.addEventListener('hashchange', () => {
-        if (window.location.hash === '#owner') openOwnerModal();
-      });
-    }
+    document.getElementById('searchInput').addEventListener('input', renderMenu);
+    document.getElementById('restSwitcher').addEventListener('change', (e) => switchRestaurant(e.target.value));
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#owner') openOwnerModal();
+    });
 
-    async function init() {
-      bindUiEvents();
+    (async function boot() {
       applyRestaurantBranding();
       renderCategoryPills();
       renderMenu();
@@ -863,33 +854,24 @@
         openOwnerModal();
       }
 
-      if (!db) {
-        document.getElementById('dbNoticeBanner').classList.remove('hidden');
-        return;
-      }
+      if (!db) return;
 
       try {
         const { data: rests, error } = await db.from('restaurants').select('*').order('created_at', { ascending: true });
-        if (error || !rests || !rests.length) {
-          document.getElementById('dbNoticeBanner').classList.remove('hidden');
-          return;
+        if (!error && rests && rests.length) {
+          dbConnected = true;
+          allRestaurants = rests;
+          const switcher = document.getElementById('restSwitcher');
+          if (rests.length > 1) {
+            switcher.classList.remove('hidden');
+            switcher.innerHTML = rests.map((r) => `<option value="${r.id}">${r.name}</option>`).join('');
+          }
+          const initialRest = rests.find((r) => r.slug === DEFAULT_SLUG) || rests[0];
+          switcher.value = initialRest.id;
+          await selectRestaurant(initialRest);
         }
-        dbConnected = true;
-        allRestaurants = rests;
-        const switcher = document.getElementById('restSwitcher');
-        if (rests.length > 1) {
-          switcher.classList.remove('hidden');
-          switcher.innerHTML = rests.map((r) => `<option value="${r.id}">${r.name}</option>`).join('');
-        }
-        const initialRest = rests.find((r) => r.slug === DEFAULT_SLUG) || rests[0];
-        switcher.value = initialRest.id;
-        await selectRestaurant(initialRest);
-      } catch (e) {
-        document.getElementById('dbNoticeBanner').classList.remove('hidden');
-      }
-    }
-
-    init();
+      } catch (e) {}
+    })();
   </script>
 </body>
 </html>
